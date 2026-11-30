@@ -96,7 +96,6 @@ If ZomaOS crashes, or HOME stops working:
 
 - Scaled layout for other resolutions (1024 x 600 first)
 - Compatibility reports from other Geely models
-- An animated premium night theme (not announced, no price yet)
 
 ## Support the project
 

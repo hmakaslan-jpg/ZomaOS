@@ -1083,7 +1083,7 @@ public class MainActivity extends Activity {
         sHead(r,a,"NAVIGATION APP");
         sRow(r,a,"Map button: "+navLabel()+"\nThe app the arrow button on the left opens",new Runnable(){public void run(){chooseNavApp(new Runnable(){public void run(){showAppsSettings();}});}});
         sHead(r,a,"PHONE GPS");
-        sRow(r,a,"Phone GPS: "+gpsLabel()+"\nUse the phone as GPS source for the unit",new Runnable(){public void run(){gpsDialog(self);}});
+        sRow(r,a,"Phone GPS: Premium only\nUse the phone as GPS source for the unit",new Runnable(){public void run(){toast("Phone GPS is a Premium feature. See Get ZomaOS Premium in Settings > System");}});
         showSectioned(tr("Map & GPS"),r,a);
     }
     void showMusicSettings(){
@@ -1196,7 +1196,8 @@ public class MainActivity extends Activity {
         c.addView(gpText("FREE vs PREMIUM",15,cyan,true),gpPad(10,2));
         String[][] cmp={
             {"Four static themes (Electric Night, Pearl Day, Carbon Sport, Emerald)","Free + Premium"},
-            {"Phone GPS over Wi-Fi, OBD, music, radio, shortcuts, backup","Free + Premium"},
+            {"OBD, music, radio, shortcuts, backup","Free + Premium"},
+            {"Phone GPS over Wi-Fi (speed, weather and prayer times from the phone)","Premium only"},
             {"Animated theme: moving car and gauges, day and night scenes","Premium only"},
             {"Round offline map in the gauge (Mapsforge map files)","Premium only"},
             {"Vehicle Customization: manufacturer, logo and vehicle image","Premium only"}};
@@ -1506,7 +1507,7 @@ public class MainActivity extends Activity {
     // Phone GPS: GpsService reads NMEA from the phone companion (Bluetooth SPP or Wi-Fi TCP) and publishes a system test provider.
     android.content.SharedPreferences gpsPrefs(){return getSharedPreferences("zoma_gps",MODE_PRIVATE);}
     void gpsStart(){try{startService(new Intent(this,GpsService.class));}catch(Exception ignored){}}
-    void gpsInit(){infoChips=getPreferences(MODE_PRIVATE).getBoolean("infoChips",true);prayerOn=getPreferences(MODE_PRIVATE).getBoolean("prayerOn",false);if(!gpsPrefs().getString("mode","off").equals("off"))gpsStart();ui.postDelayed(new Runnable(){long seenFix=0;public void run(){long fx=GpsService.fixAt;if(!running&&!simulated&&GpsService.fresh()&&fx!=seenFix){seenFix=fx;setSample(gpsKmhShown(),-1,-1,-1,-1);}else if(!running&&!simulated&&speed>=0&&lastSample>0&&System.currentTimeMillis()-lastSample>6000L){speed=-1;rpm=-1;dashboard.invalidate();}ui.postDelayed(this,250);}},3000);}
+    void gpsInit(){infoChips=getPreferences(MODE_PRIVATE).getBoolean("infoChips",true);prayerOn=getPreferences(MODE_PRIVATE).getBoolean("prayerOn",false);try{stopService(new Intent(this,GpsService.class));}catch(Exception ignored){}ui.postDelayed(new Runnable(){public void run(){if(!running&&!simulated&&speed>=0&&lastSample>0&&System.currentTimeMillis()-lastSample>6000L){speed=-1;rpm=-1;dashboard.invalidate();}ui.postDelayed(this,250);}},3000);}
     // Speed shown from GPS: below ~2 km/h is receiver jitter at a stop, so show 0 at once.
     // Map opacity: 0..255 (204 = 80%). Change this one number to tune.
     static final int MAP_ALPHA=204;
@@ -1697,7 +1698,9 @@ public class MainActivity extends Activity {
         "Small previews only. The real screens are in Premium.","\u0645\u0639\u0627\u064a\u0646\u0627\u062a \u0635\u063a\u064a\u0631\u0629 \u0641\u0642\u0637. \u0627\u0644\u0634\u0627\u0634\u0627\u062a \u0627\u0644\u062d\u0642\u064a\u0642\u064a\u0629 \u0641\u064a Premium.",
         "FREE vs PREMIUM","\u0627\u0644\u0645\u062c\u0627\u0646\u064a \u0645\u0642\u0627\u0628\u0644 PREMIUM",
         "Four static themes (Electric Night, Pearl Day, Carbon Sport, Emerald)","\u0623\u0631\u0628\u0639\u0629 \u062b\u064a\u0645\u0627\u062a \u062b\u0627\u0628\u062a\u0629 (Electric Night \u0648Pearl Day \u0648Carbon Sport \u0648Emerald)",
-        "Phone GPS over Wi-Fi, OBD, music, radio, shortcuts, backup","GPS \u0627\u0644\u0647\u0627\u062a\u0641 \u0639\u0628\u0631 \u0627\u0644\u0648\u0627\u064a \u0641\u0627\u064a \u0648OBD \u0648\u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649 \u0648\u0627\u0644\u0631\u0627\u062f\u064a\u0648 \u0648\u0627\u0644\u0627\u062e\u062a\u0635\u0627\u0631\u0627\u062a \u0648\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a",
+        "OBD, music, radio, shortcuts, backup","OBD \u0648\u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649 \u0648\u0627\u0644\u0631\u0627\u062f\u064a\u0648 \u0648\u0627\u0644\u0627\u062e\u062a\u0635\u0627\u0631\u0627\u062a \u0648\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a",
+        "Phone GPS over Wi-Fi (speed, weather and prayer times from the phone)","GPS \u0627\u0644\u0647\u0627\u062a\u0641 \u0639\u0628\u0631 \u0627\u0644\u0648\u0627\u064a \u0641\u0627\u064a (\u0627\u0644\u0633\u0631\u0639\u0629 \u0648\u0627\u0644\u0637\u0642\u0633 \u0648\u0645\u0648\u0627\u0642\u064a\u062a \u0627\u0644\u0635\u0644\u0627\u0629 \u0645\u0646 \u0627\u0644\u0647\u0627\u062a\u0641)",
+        "Phone GPS: Premium only","GPS \u0627\u0644\u0647\u0627\u062a\u0641: Premium \u0641\u0642\u0637",
         "Animated theme: moving car and gauges, day and night scenes","\u062b\u064a\u0645 \u0645\u062a\u062d\u0631\u0643: \u0633\u064a\u0627\u0631\u0629 \u0648\u0639\u062f\u0627\u062f\u0627\u062a \u0645\u062a\u062d\u0631\u0643\u0629 \u0648\u0645\u0634\u0627\u0647\u062f \u0646\u0647\u0627\u0631 \u0648\u0644\u064a\u0644",
         "Round offline map in the gauge (Mapsforge map files)","\u062e\u0631\u064a\u0637\u0629 \u062f\u0627\u0626\u0631\u064a\u0629 \u0628\u062f\u0648\u0646 \u0625\u0646\u062a\u0631\u0646\u062a \u062f\u0627\u062e\u0644 \u0627\u0644\u0639\u062f\u0627\u062f (\u0645\u0644\u0641\u0627\u062a \u062e\u0631\u0627\u0626\u0637 Mapsforge)",
         "Vehicle Customization: manufacturer, logo and vehicle image","\u062a\u062e\u0635\u064a\u0635 \u0627\u0644\u0633\u064a\u0627\u0631\u0629: \u0627\u0644\u0634\u0631\u0643\u0629 \u0627\u0644\u0645\u0635\u0646\u0639\u0629 \u0648\u0627\u0644\u0634\u0639\u0627\u0631 \u0648\u0635\u0648\u0631\u0629 \u0627\u0644\u0633\u064a\u0627\u0631\u0629",
@@ -2456,8 +2459,8 @@ public class MainActivity extends Activity {
             text(clockText(),116,98,54,fg,true);
             text(new SimpleDateFormat("EEE, d MMM",Locale.ENGLISH).format(now.getTime()),120,128,18,col("#CFEFE5"),true);
             if(simulated){fill(col("#FFB040"));c.drawRoundRect(new RectF(120,134,196,154),6,6,p);centerText("DEMO",158,149,12,Color.BLACK,true);}
-            // Two gauges. Speed from the phone GPS (or Demo Mode); RPM only from a real source. Empty and dimmed otherwise.
-            int emSpeed=speed>=0?speed:(GpsService.fresh()?gpsKmhShown():-1); // OBD or Demo first, else phone GPS (same rule as the other themes)
+            // Two gauges. Speed and RPM only from a real source. Empty and dimmed otherwise.
+            int emSpeed=speed; // OBD or Demo only. Phone GPS speed is Premium-only
             emGauge(182,230,74,emSpeed,200,"km/h",accent,false);
             emGauge(700,230,74,rpm,8000,"x1000 rpm",accent,true);
             // Compact music / radio widget

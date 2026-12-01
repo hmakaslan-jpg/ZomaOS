@@ -2353,49 +2353,74 @@ public class MainActivity extends Activity {
         // ---- Universal - Emerald Edition (appearance 3) ----
         // Background is the swappable asset res/drawable-nodpi/master_emerald.jpg (800x480). Everything else is drawn in code.
         // Uses the same touch geometry as the other themes: sidebar x<107, player y310-359, dock y382-472.
-        final android.graphics.Path emPath=new android.graphics.Path();
-        void emGauge(float cx,float cy,float r,int value,int max,String unit,int accent){
+        // Large dial as in the approved mock. Pure canvas drawing, no bitmaps. thousands=true shows RPM as x1000 with one decimal.
+        // The unit is always drawn, also while the value is "--" (no data).
+        final float[] emTc=new float[11],emTs=new float[11];
+        boolean emTrig=false;
+        void emGauge(float cx,float cy,float r,int value,int max,String unit,int accent,boolean thousands){
+            if(!emTrig){for(int k=0;k<11;k++){double a=Math.toRadians(135+27*k);emTc[k]=(float)Math.cos(a);emTs[k]=(float)Math.sin(a);}emTrig=true;}
             boolean have=value>=0;
             p.reset();p.setAntiAlias(true);p.setStyle(Paint.Style.FILL);
             p.setColor(Color.argb(150,4,12,12));c.drawCircle(cx,cy,r,p);
-            RectF arc=new RectF(cx-r+5,cy-r+5,cx+r-5,cy+r-5);
-            p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);
-            p.setStrokeWidth(5f);p.setColor(Color.argb(have?70:40,255,255,255));
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.2f);p.setColor(Color.argb(90,34,230,168));c.drawCircle(cx,cy,r-1,p);
+            p.setStrokeWidth(1.5f);p.setColor(Color.argb(have?110:60,255,255,255));
+            for(int k=0;k<11;k++)c.drawLine(cx+emTc[k]*(r-5),cy+emTs[k]*(r-5),cx+emTc[k]*(r-(k%5==0?13:9)),cy+emTs[k]*(r-(k%5==0?13:9)),p);
+            float sw=Math.max(5f,r*.11f),ar=r-17f;
+            RectF arc=new RectF(cx-ar,cy-ar,cx+ar,cy+ar);
+            p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeWidth(sw);p.setColor(Color.argb(have?60:35,255,255,255));
             c.drawArc(arc,135,270,false,p);
             if(have){
                 float f=Math.max(0f,Math.min(1f,value/(float)max));
-                if(f>.01f){p.setStrokeWidth(5f);p.setColor(accent);c.drawArc(arc,135,270*f,false,p);}
+                if(f>.01f){p.setColor(accent);c.drawArc(arc,135,270*f,false,p);}
             }
             p.setStyle(Paint.Style.FILL);
-            if(have){
-                centerText(String.valueOf(value),cx,cy+6,r>38?22:19,Color.WHITE,true);
-                centerText(unit,cx,cy+r*.55f,9,col("#9FD9C6"),false);
-            }else{
-                centerText("--",cx,cy+6,r>38?22:19,Color.argb(110,200,225,215),true);
-            }
+            String shown=!have?"--":thousands?((value/1000)+"."+((value%1000)/100)):String.valueOf(value);
+            centerText(shown,cx,cy+r*.2f,r*.62f,have?Color.WHITE:Color.argb(110,200,225,215),true);
+            centerText(unit,cx,cy+r*.58f,Math.max(9f,r*.2f),have?col("#9FD9C6"):Color.argb(110,159,217,198),false);
         }
+        // Line icons in the style of the approved mock: one stroke weight, round caps and joins, drawn around (0,0) and scaled once.
+        // kind: 0 home, 1 navigation, 2 music, 3 phone, 4 settings, 5 apps, 6 bluetooth, 7 radio. Canvas drawing only, no bitmaps.
+        final android.graphics.Path emPath=new android.graphics.Path();
+        final android.graphics.CornerPathEffect emSoft=new android.graphics.CornerPathEffect(2.2f);
         void emIcon(int kind,float cx,float cy,int color){
-            p.reset();p.setAntiAlias(true);p.setColor(color);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.2f);
-            p.setStrokeJoin(Paint.Join.ROUND);p.setStrokeCap(Paint.Cap.ROUND);
+            c.save();c.translate(cx,cy);c.scale(1.15f,1.15f);
+            p.reset();p.setAntiAlias(true);p.setColor(color);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.0f);
+            p.setStrokeJoin(Paint.Join.ROUND);p.setStrokeCap(Paint.Cap.ROUND);p.setPathEffect(emSoft);
+            emPath.reset();
             if(kind==0){ // home
-                emPath.reset();emPath.moveTo(cx-13,cy);emPath.lineTo(cx,cy-12);emPath.lineTo(cx+13,cy);c.drawPath(emPath,p);
-                c.drawRect(cx-9,cy,cx+9,cy+12,p);
+                emPath.moveTo(-14,-1);emPath.lineTo(0,-14);emPath.lineTo(14,-1);c.drawPath(emPath,p);
+                emPath.reset();emPath.moveTo(-10,-4);emPath.lineTo(-10,12);emPath.lineTo(10,12);emPath.lineTo(10,-4);c.drawPath(emPath,p);
+                p.setPathEffect(null);c.drawRoundRect(new RectF(-3.5f,4,3.5f,12),2,2,p);
             }else if(kind==1){ // navigation arrow
-                emPath.reset();emPath.moveTo(cx,cy-14);emPath.lineTo(cx+11,cy+12);emPath.lineTo(cx,cy+5);emPath.lineTo(cx-11,cy+12);emPath.close();c.drawPath(emPath,p);
+                emPath.moveTo(0,-14);emPath.lineTo(10,12);emPath.lineTo(0,6);emPath.lineTo(-10,12);emPath.close();c.drawPath(emPath,p);
             }else if(kind==2){ // music note
-                c.drawLine(cx+6,cy-12,cx+6,cy+7,p);c.drawLine(cx+6,cy-12,cx-7,cy-8,p);c.drawLine(cx-7,cy-8,cx-7,cy+10,p);
-                c.drawCircle(cx+1,cy+8,5,p);c.drawCircle(cx-12,cy+10,5,p);
-            }else if(kind==3){ // phone handset (simple)
-                RectF b=new RectF(cx-8,cy-13,cx+8,cy+13);c.drawRoundRect(b,4,4,p);c.drawLine(cx-3,cy+9,cx+3,cy+9,p);
-            }else if(kind==4){ // settings ring
-                c.drawCircle(cx,cy,9,p);c.drawCircle(cx,cy,3,p);
-                for(int k=0;k<8;k++){double a=k*Math.PI/4;c.drawLine(cx+(float)Math.cos(a)*11,cy+(float)Math.sin(a)*11,cx+(float)Math.cos(a)*14,cy+(float)Math.sin(a)*14,p);}
-            }else if(kind==5){ // apps grid
-                for(int row=0;row<2;row++)for(int column=0;column<2;column++){float l=cx-13+column*15,t=cy-13+row*15;c.drawRoundRect(new RectF(l,t,l+11,t+11),2,2,p);}
+                p.setPathEffect(null);p.setStyle(Paint.Style.FILL);
+                c.drawOval(new RectF(-12,5,-3,12),p);c.drawOval(new RectF(3,2,12,9),p);
+                p.setStyle(Paint.Style.STROKE);
+                c.drawLine(-3.5f,8,-3.5f,-9,p);c.drawLine(11.5f,5,11.5f,-12,p);
+                p.setStrokeWidth(3.6f);c.drawLine(-3.5f,-9,11.5f,-12,p);
+            }else if(kind==3){ // phone
+                p.setPathEffect(null);
+                c.drawRoundRect(new RectF(-8,-14,8,14),4,4,p);
+                c.drawLine(-2.5f,-10,2.5f,-10,p);
+                p.setStyle(Paint.Style.FILL);c.drawCircle(0,10,1.3f,p);
+            }else if(kind==4){ // settings: ring with a centre dot
+                p.setPathEffect(null);c.drawCircle(0,0,11,p);
+                p.setStyle(Paint.Style.FILL);c.drawCircle(0,0,4,p);
+            }else if(kind==5){ // apps grid: four filled rounded squares
+                p.setPathEffect(null);p.setStyle(Paint.Style.FILL);
+                for(int row=0;row<2;row++)for(int column=0;column<2;column++){float l=-13+column*15,t=-13+row*15;c.drawRoundRect(new RectF(l,t,l+11,t+11),3,3,p);}
             }else if(kind==6){ // bluetooth rune
-                emPath.reset();emPath.moveTo(cx-8,cy-8);emPath.lineTo(cx+8,cy+8);emPath.lineTo(cx,cy+15);emPath.lineTo(cx,cy-15);emPath.lineTo(cx+8,cy-8);emPath.lineTo(cx-8,cy+8);c.drawPath(emPath,p);
+                emPath.moveTo(-7,-8);emPath.lineTo(7,8);emPath.lineTo(0,14);emPath.lineTo(0,-14);emPath.lineTo(7,-8);emPath.lineTo(-7,8);c.drawPath(emPath,p);
+            }else if(kind==7){ // radio
+                p.setPathEffect(null);
+                c.drawLine(6,-6,13,-14,p);
+                c.drawRoundRect(new RectF(-14,-6,14,13),3.5f,3.5f,p);
+                c.drawCircle(6,3.5f,3.5f,p);
+                for(int k=0;k<3;k++)c.drawLine(-10,-1+k*4,-3,-1+k*4,p);
             }
-            p.setStyle(Paint.Style.FILL);
+            p.setPathEffect(null);p.setStyle(Paint.Style.FILL);
+            c.restore();
         }
         void emCircle(float x,float y,float r,String glyph,boolean active,boolean enabled,int accent){
             int a=enabled?255:90;
@@ -2431,8 +2456,9 @@ public class MainActivity extends Activity {
             text(new SimpleDateFormat("EEE, d MMM",Locale.ENGLISH).format(now.getTime()),120,126,15,muted,false);
             if(simulated){fill(col("#FFB040"));c.drawRoundRect(new RectF(120,134,196,154),6,6,p);centerText("DEMO",158,149,12,Color.BLACK,true);}
             // Two gauges. Speed from the phone GPS (or Demo Mode); RPM only from a real source. Empty and dimmed otherwise.
-            emGauge(160,222,42,speed,200,"km/h",accent);
-            emGauge(256,222,42,rpm,8000,"rpm",accent);
+            int emSpeed=speed>=0?speed:(GpsService.fresh()?gpsKmhShown():-1); // OBD or Demo first, else phone GPS (same rule as the other themes)
+            emGauge(182,230,74,emSpeed,200,"km/h",accent,false);
+            emGauge(700,230,74,rpm,8000,"x1000 rpm",accent,true);
             // Compact music / radio widget
             float pl=116,pr=764,pt=310,pb=359;
             fill(Color.argb(225,6,20,18));c.drawRoundRect(new RectF(pl,pt,pr,pb),7,7,p);
@@ -2440,7 +2466,7 @@ public class MainActivity extends Activity {
             float artX=pl+5;
             if(albumArt!=null&&!albumArt.isRecycled()){fill(Color.WHITE);c.drawBitmap(albumArt,null,new RectF(artX,314,artX+40,354),p);}
             else{fill(col("#12302A"));c.drawRoundRect(new RectF(artX,314,artX+40,354),3,3,p);
-                if(!usbMode&&!localMode&&fmMode())radioGlyph(artX+20,334,accent);else centerText("\u266b",artX+20,342,23,accent,true);}
+                if(!usbMode&&!localMode&&fmMode())emIcon(7,artX+20,334,accent);else centerText("\u266b",artX+20,342,23,accent,true);}
             boolean fmBar=!usbMode&&!localMode&&fmMode();
             String cust=customRadioLabel();
             String title=(usbMode||localMode)?trackTitle:fmBar?"Radio":"Choose USB music";
@@ -2469,10 +2495,10 @@ public class MainActivity extends Activity {
             c.drawRoundRect(new RectF(70,384,787,470),12,12,p);
             p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.2f);p.setColor(Color.argb(110,34,230,168));
             c.drawRoundRect(new RectF(70,384,787,470),12,12,p);
-            int[] dk={-1,2,1,5,6};
+            int[] dk={7,2,1,5,6};
             for(int i=0;i<5;i++){
                 float mx=(dockEdges[i]+dockEdges[i+1])/2f;
-                if(dk[i]<0){p.reset();radioGlyph(mx,418,col("#CFEFE5"));}else emIcon(dk[i],mx,416,col("#CFEFE5"));
+                emIcon(dk[i],mx,416,col("#CFEFE5"));
                 fitCenteredText(tr(dockLabel(i)),mx,458,11,dockEdges[i+1]-dockEdges[i]-14,muted,false);
             }
             if(pressedDock>=0&&pressedDock<5){
@@ -2525,7 +2551,7 @@ public class MainActivity extends Activity {
                 fill(Color.WHITE);c.drawBitmap(albumArt,null,new RectF(artX,314,artX+40,354),p);
             }else{
                 fill(day?col("#D8E5EF"):col("#23394E"));c.drawRoundRect(new RectF(artX,314,artX+40,354),3,3,p);
-                if(!usbMode&&!localMode&&fmMode())radioGlyph(artX+20,334,accent);
+                if(!usbMode&&!localMode&&fmMode())emIcon(7,artX+20,334,accent);
                 else centerText("♫",artX+20,342,23,accent,true);
             }
             boolean fmBar=!usbMode&&!localMode&&fmMode();

@@ -224,7 +224,7 @@ public class MainActivity extends Activity {
         }
     }
     @Override protected void onPause(){saveUsbPlaybackState();super.onPause();pauseAudio();}
-    @Override protected void onDestroy(){try{if(wheelRx!=null)unregisterReceiver(wheelRx);}catch(Throwable ignored){}try{if(factoryKeyRx!=null)unregisterReceiver(factoryKeyRx);}catch(Throwable ignored){}try{if(screenRx!=null)unregisterReceiver(screenRx);}catch(Throwable ignored){}
+    @Override protected void onDestroy(){try{if(audioManager!=null&&!hwGeely())audioManager.unregisterMediaButtonEventReceiver(new ComponentName(this,ZomaMediaButtonReceiver.class));}catch(Throwable ignored){}hwInst=null;try{if(wheelRx!=null)unregisterReceiver(wheelRx);}catch(Throwable ignored){}try{if(factoryKeyRx!=null)unregisterReceiver(factoryKeyRx);}catch(Throwable ignored){}try{if(screenRx!=null)unregisterReceiver(screenRx);}catch(Throwable ignored){}
         if(musicInfoReceiver!=null){try{unregisterReceiver(musicInfoReceiver);}catch(Exception ignored){}}
         resumeHandler.removeCallbacks(resumeTick);stop();releaseLocalPlayer();super.onDestroy();
     }
@@ -351,7 +351,7 @@ public class MainActivity extends Activity {
         long n=SystemClock.uptimeMillis();if(n-radioOkAt<3000L)return radioOk;radioOkAt=n;
         try{
             String k=customRadioPkg();
-            if(k.length()==0){radioOk=getPackageManager().getLaunchIntentForPackage("com.spd.radio")!=null;return radioOk;}
+            if(k.length()==0){radioOk=hwGeely()&&geelyPresent();return radioOk;}
             Intent probe=new Intent(Intent.ACTION_MEDIA_BUTTON);probe.setPackage(k);
             List<ResolveInfo> rx=getPackageManager().queryBroadcastReceivers(probe,0);
             radioOk=rx!=null&&!rx.isEmpty();
@@ -359,6 +359,7 @@ public class MainActivity extends Activity {
         return radioOk;
     }
     boolean customRadioKey(int code){
+        if(customRadioPkg().length()==0){toast("Choose your radio app in Settings first");return false;}
         try{
             Intent probe=new Intent(Intent.ACTION_MEDIA_BUTTON);probe.setPackage(customRadioPkg());
             List<ResolveInfo> rx=getPackageManager().queryBroadcastReceivers(probe,0);
@@ -385,6 +386,7 @@ public class MainActivity extends Activity {
         }}).setNegativeButton(tr("Cancel"),null).show();
     }
     void openRadio(){
+        if(customRadioPkg().length()==0&&!hwGeely()){toast("Choose your radio app in Settings");chooseRadioApp(null);return;}
         if(customRadioPkg().length()>0){
             try{Intent ci=getPackageManager().getLaunchIntentForPackage(customRadioPkg());
                 if(ci==null){toast("The selected radio app is not installed. Choose another in Settings");return;}
@@ -436,7 +438,7 @@ public class MainActivity extends Activity {
     }
     long lastUnitKeyAt=0L;void nextUsbOrLocal(int d){if(usbMode)nextUsb(d);else if(localMode)nextLocal(d);}
     BroadcastReceiver wheelRx,factoryKeyRx;String lastKeyLog="No key received yet";
-    void logKey(String src,int code,int action){lastKeyLog=src+": "+KeyEvent.keyCodeToString(code)+" ("+code+") "+(action==KeyEvent.ACTION_DOWN?"down":"up")+" at "+new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date());}
+    void logKey(String src,int code,int action){histAdd(src+" "+KeyEvent.keyCodeToString(code)+" ("+code+") "+(action==KeyEvent.ACTION_DOWN?"down":"up"));lastKeyLog=src+": "+KeyEvent.keyCodeToString(code)+" ("+code+") "+(action==KeyEvent.ACTION_DOWN?"down":"up")+" at "+new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date());}
     void wheelAct(int code){
         if(code==KeyEvent.KEYCODE_MEDIA_NEXT){if(usbMode)nextUsb(1);else if(localMode)nextLocal(1);else if(fmMode())radioKey(code);}
         else if(code==KeyEvent.KEYCODE_MEDIA_PREVIOUS){if(usbMode)nextUsb(-1);else if(localMode)nextLocal(-1);else if(fmMode())radioKey(code);}
@@ -457,6 +459,7 @@ public class MainActivity extends Activity {
             factoryKeyRx=new BroadcastReceiver(){public void onReceive(Context c,Intent i){
                 String a=i.getAction();if(a==null)return;
                 String t=new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date());
+                histAdd("Unit broadcast "+a+" "+String.valueOf(i.getExtras()));
                 if("com.spd.system.key".equals(a)){int kv=i.getIntExtra("value",-1),ks=i.getIntExtra("state",-1);lastKeyLog="Unit key: value "+kv+" state "+ks+" at "+t;
                     // The factory radio acts only when (state & 0xff)==2 (read from RadioService.apk), so that is the real press. Act on it only, once per 350 ms.
                     long nw=android.os.SystemClock.uptimeMillis();
@@ -470,17 +473,62 @@ public class MainActivity extends Activity {
                     if(cm==5){if(usbMode)nextUsb(1);else if(localMode)nextLocal(1);}else if(cm==4){if(usbMode)nextUsb(-1);else if(localMode)nextLocal(-1);}}
             }};
             IntentFilter f2=new IntentFilter("com.spd.system.key");f2.addAction("com.spd.home.key");f2.addAction("com.spd.media.command");
-            registerReceiver(factoryKeyRx,f2);
+            if(hwGeely())registerReceiver(factoryKeyRx,f2);
+            hwInst=this;
+            if(!hwGeely()){try{if(audioManager!=null)audioManager.registerMediaButtonEventReceiver(new ComponentName(this,ZomaMediaButtonReceiver.class));}catch(Throwable e){histAdd("registerMediaButtonEventReceiver failed");}}
         }catch(Throwable e){android.util.Log.w("ZomaOS","Wheel key receiver failed",e);}
     }
+    // ---- Hardware compatibility layer ----
+    // Geely mode keeps every com.spd path as it was. Generic Android mode uses only standard media keys, a media-button receiver and the
+    // radio app the user picked. Nothing here assumes a unit exposes its MCU or steering wheel through standard Android APIs.
+    static MainActivity hwInst;
+    final ArrayList<String> keyHist=new ArrayList<String>();
+    void histAdd(String s){synchronized(keyHist){keyHist.add(new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date())+"  "+s);while(keyHist.size()>40)keyHist.remove(0);}}
+    boolean geelyPresent(){try{return getPackageManager().getLaunchIntentForPackage("com.spd.radio")!=null;}catch(Throwable e){return false;}}
+    String hwModePref(){return getPreferences(MODE_PRIVATE).getString("hwMode","auto");}
+    boolean hwGeely(){String m=hwModePref();return m.equals("geely")||(m.equals("auto")&&geelyPresent());}
+    String hwModeLabel(){String m=hwModePref();return m.equals("geely")?"Geely":m.equals("generic")?"Generic Android":"Auto ("+(geelyPresent()?"Geely detected":"Generic Android")+")";}
+    void chooseHwMode(final Runnable back){
+        final String[] keys={"auto","geely","generic"};
+        new AlertDialog.Builder(this).setTitle(tr("Hardware mode")).setItems(trA(new String[]{"Auto (detect)","Geely (original unit)","Generic Android (standard media keys)"}),new DialogInterface.OnClickListener(){public void onClick(DialogInterface d,int n){
+            getPreferences(MODE_PRIVATE).edit().putString("hwMode",keys[n]).apply();radioOkAt=0L;toast("Hardware mode saved. Restart ZomaOS to apply it fully");if(back!=null)back.run();
+        }}).setNegativeButton(tr("Cancel"),null).show();
+    }
+    public static class ZomaMediaButtonReceiver extends BroadcastReceiver{
+        @Override public void onReceive(Context c,Intent i){
+            MainActivity a=hwInst;
+            // Only in Generic mode, so a Geely unit never gets a second handler.
+            if(a==null||a.hwGeely())return;
+            try{KeyEvent k=(KeyEvent)i.getParcelableExtra(Intent.EXTRA_KEY_EVENT);if(k==null)return;
+                a.histAdd("MediaButtonReceiver "+KeyEvent.keyCodeToString(k.getKeyCode())+" "+(k.getAction()==KeyEvent.ACTION_DOWN?"down":"up"));
+                if(k.getAction()==KeyEvent.ACTION_DOWN)a.wheelAct(k.getKeyCode());
+            }catch(Throwable ignored){}
+        }
+    }
+    String hwReport(){
+        StringBuilder sb=new StringBuilder();
+        sb.append("Android API ").append(Build.VERSION.SDK_INT).append("  ").append(Build.MODEL).append("\n");
+        sb.append("Mode: ").append(hwModeLabel()).append("\n");
+        sb.append("Geely radio package: ").append(geelyPresent()?"found":"not found").append("\n");
+        String cr=customRadioPkg();
+        sb.append("Radio app: ").append(cr.length()==0?(hwGeely()?"Geely factory radio":"not chosen"):customRadioLabel()).append("\n");
+        sb.append("Radio next/previous: ").append(radioKeysOk()?"available":"NOT available").append("\n");
+        sb.append("Steering wheel: only if the unit sends standard media keys to apps. Press the buttons now.\n");
+        sb.append("------------------------------\n");
+        synchronized(keyHist){if(keyHist.isEmpty())sb.append("No key event received yet\n");else for(int n=keyHist.size()-1;n>=0&&n>=keyHist.size()-18;n--)sb.append(keyHist.get(n)).append("\n");}
+        return sb.toString();
+    }
     void showKeyTest(){
-        final AlertDialog d=new AlertDialog.Builder(this).setTitle("Button check").setMessage("Press steering-wheel or panel buttons now.\n\n"+lastKeyLog).setPositiveButton(tr("OK"),null).create();
+        final TextView tv=new TextView(this);tv.setTypeface(Typeface.MONOSPACE);tv.setTextSize(12);tv.setPadding(dp(12),dp(8),dp(12),dp(8));tv.setText(hwReport());
+        final ScrollView sv=new ScrollView(this);sv.addView(tv);
+        final AlertDialog d=new AlertDialog.Builder(this).setTitle("Button diagnostics").setView(sv).setPositiveButton(tr("OK"),null).create();
         d.setOnKeyListener(new DialogInterface.OnKeyListener(){public boolean onKey(DialogInterface dd,int code,KeyEvent e){
             if(code==KeyEvent.KEYCODE_BACK)return false;
-            logKey("Key",code,e.getAction());d.setMessage("Press steering-wheel or panel buttons now.\n\n"+lastKeyLog);
+            logKey("Key",code,e.getAction());histAdd("Key "+KeyEvent.keyCodeToString(code)+" ("+code+") "+(e.getAction()==KeyEvent.ACTION_DOWN?"down":"up"));tv.setText(hwReport());
             if(e.getAction()==KeyEvent.ACTION_DOWN&&code!=KeyEvent.KEYCODE_VOLUME_UP&&code!=KeyEvent.KEYCODE_VOLUME_DOWN)wheelAct(code);
             return code!=KeyEvent.KEYCODE_VOLUME_UP&&code!=KeyEvent.KEYCODE_VOLUME_DOWN;}});
         d.show();
+        ui.postDelayed(new Runnable(){public void run(){if(d.isShowing()){tv.setText(hwReport());ui.postDelayed(this,700);}}},700);
     }
     final java.util.HashMap<String,android.graphics.drawable.Drawable> iconCache=new java.util.HashMap<String,android.graphics.drawable.Drawable>();
     android.graphics.drawable.Drawable cachedIcon(String pkg){android.graphics.drawable.Drawable d=iconCache.get(pkg);if(d==null){try{d=getPackageManager().getApplicationIcon(pkg);iconCache.put(pkg,d);}catch(Throwable e){return null;}}return d;}
@@ -526,7 +574,7 @@ public class MainActivity extends Activity {
         }catch(Throwable e){spdErr=String.valueOf(e);return false;}
     }
     boolean radioKey(int code){
-        if(customRadioPkg().length()>0)return customRadioKey(code);
+        if(customRadioPkg().length()>0||!hwGeely())return customRadioKey(code);
         if(code==KeyEvent.KEYCODE_MEDIA_NEXT&&radioSend(10005,0,0))return true;
         if(code==KeyEvent.KEYCODE_MEDIA_PREVIOUS&&radioSend(10006,0,0))return true;
         // RadioService.apk listens for this broadcast itself (command 5 = next station, 4 = previous), read from its code.
@@ -1014,6 +1062,8 @@ public class MainActivity extends Activity {
         sRow(r,a,"Accent color: "+accentNames[appearance<0||appearance>3?0:appearance],new Runnable(){public void run(){settingsReturn=self;chooseAppearance();}});
         sHead(r,a,"RADIO");
         sRow(r,a,"Radio app: "+(customRadioPkg().length()==0?"Factory default":customRadioLabel())+"\nPick the radio app installed on your unit. Steering-wheel buttons work only if that app accepts media keys",new Runnable(){public void run(){chooseRadioApp(self);}});
+        sRow(r,a,"Hardware mode: "+hwModeLabel()+"\nGeely keeps the original unit paths. Generic uses standard Android media keys",new Runnable(){public void run(){chooseHwMode(self);}});
+        sRow(r,a,"Button diagnostics\nShows the steering-wheel and panel key events your unit sends",new Runnable(){public void run(){showKeyTest();}});
         sHead(r,a,"SCREEN");
         sRow(r,a,"Language: "+(ar?"\u0627\u0644\u0639\u0631\u0628\u064a\u0629":"English")+"\nEnglish or Arabic",new Runnable(){public void run(){toggleLanguage();}});
         sRow(r,a,"Clock format: "+(clock12?"12 hour":"24 hour"),new Runnable(){public void run(){clock12=!clock12;getPreferences(MODE_PRIVATE).edit().putBoolean("clock12",clock12).apply();dashboard.invalidate();showDisplaySettings();}});

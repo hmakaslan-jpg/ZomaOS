@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
     BluetoothSocket btSocket;
     Socket tcpSocket;
     Dashboard dashboard;
-    Bitmap carbonGaugePanel, carbonMusicPanel, carbonDockPanel, carbonSidePanel, carbonAnalogDial; Bitmap masterArtwork; Bitmap premiumCar; Bitmap premiumScene; Bitmap premiumMasterV2; Bitmap premiumNightClean,premiumDayClean,premiumNightRoad,premiumDayRoad,premiumWheel; Bitmap premiumV6Bg,premiumV6Fx,premiumV6Car,premiumV6Wn,premiumV6Wr; Bitmap v147CarScene;
+    Bitmap carbonGaugePanel, carbonMusicPanel, carbonDockPanel, carbonSidePanel, carbonAnalogDial; Bitmap masterArtwork,emCar; Bitmap premiumCar; Bitmap premiumScene; Bitmap premiumMasterV2; Bitmap premiumNightClean,premiumDayClean,premiumNightRoad,premiumDayRoad,premiumWheel; Bitmap premiumV6Bg,premiumV6Fx,premiumV6Car,premiumV6Wn,premiumV6Wr; Bitmap v147CarScene;
     BitmapShader premiumDayRoadShader,premiumNightRoadShader;
     Bitmap[] premiumIcons=new Bitmap[9];
     Bitmap[] approvedThemes=new Bitmap[4]; Bitmap n14Scene,n14SceneDay,n14SceneTwilight,n14SceneCarbon; Bitmap n14Header,n14Nav,n14Selected,n14Time,n14Music,n14Source,n14Dock,n14Clock; boolean carbonClock=true; Bitmap[] cinematicThemes=new Bitmap[4]; Bitmap exactElectric; Bitmap exactPearl; Bitmap exactTwilight; Bitmap nexusRoad; Bitmap signatureClock; Bitmap signatureDigital; Bitmap daySuv; Bitmap v11Night; Bitmap v11Day;
@@ -195,6 +195,7 @@ public class MainActivity extends Activity {
         if(appearance==3){
             // Swappable artwork: assets/master_emerald.jpg (800x480). Kept out of res/ so the release workflow's resource pruning cannot remove it.
             try{java.io.InputStream in=getAssets().open("master_emerald.jpg");masterArtwork=BitmapFactory.decodeStream(in);in.close();}catch(Throwable e){masterArtwork=null;}
+            recycleN14(emCar);emCar=null;try{java.io.InputStream in2=getAssets().open("zomaos_car_sedan.png");emCar=BitmapFactory.decodeStream(in2);in2.close();}catch(Throwable e){emCar=null;}
             return;
         }
         int masterId=appearance==2?R.drawable.master_carbon:appearance==1?R.drawable.master_pearl:R.drawable.master_electric;
@@ -2286,6 +2287,8 @@ public class MainActivity extends Activity {
             int accent=col("#22E6A8");int fg=Color.WHITE;int muted=col("#9FC9BB");
             fill(Color.BLACK);c.drawRect(0,0,800,480,p);
             if(masterArtwork!=null&&!masterArtwork.isRecycled())c.drawBitmap(masterArtwork,null,new RectF(0,0,800,480),p);
+            // Car sprite slot: 296x148 at x306,y157 (assets/zomaos_car_sedan.png)
+            if(emCar!=null&&!emCar.isRecycled()){p.reset();p.setAntiAlias(true);p.setFilterBitmap(true);c.drawBitmap(emCar,306,157,p);}
             // Left sidebar
             p.reset();p.setAntiAlias(true);p.setStyle(Paint.Style.FILL);p.setColor(Color.argb(150,4,14,12));
             c.drawRoundRect(new RectF(6,62,100,356),12,12,p);

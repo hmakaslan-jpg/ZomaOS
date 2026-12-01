@@ -108,28 +108,54 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BACKUP_PASSWORD: ${{ secrets.ZOMAOS_BACKUP_PASSWORD }}
+          BACKUP_B64: ${{ secrets.ZOMAOS_SIGNING_BACKUP_B64 }}
+          KEYSTORE_B64: ${{ secrets.ZOMAOS_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ZOMAOS_KEYSTORE_PASSWORD }}
+          KEY_ALIAS_IN: ${{ secrets.ZOMAOS_KEY_ALIAS }}
+          KEY_PASSWORD_IN: ${{ secrets.ZOMAOS_KEY_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
           umask 077
-          test -n "$BACKUP_PASSWORD" || { echo 'Missing ZOMAOS_BACKUP_PASSWORD secret'; exit 1; }
-          RUN_ID="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow generate-signing-key.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
-          test -n "$RUN_ID" || { echo 'No successful key-generation run found'; exit 1; }
+          # The Free release key must be exactly the key of the shipped Free APKs. Build stops if it is not.
+          EXPECTED_SHA256='8C:74:32:76:76:5E:D2:A1:0B:B1:4B:02:1C:2F:01:44:F1:03:90:1A:9A:5E:D3:23:CB:CF:7B:BA:CD:83:89:4C'
           mkdir -p "$RUNNER_TEMP/signing"
-          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name ZomaOS-encrypted-signing-key-backup --dir "$RUNNER_TEMP/signing"
           cd "$RUNNER_TEMP/signing"
-          printf '%s' "$BACKUP_PASSWORD" | openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -in zomaos-signing-backup.tar.gz.enc -out signing-backup.tar.gz -pass stdin
-          tar -xzf signing-backup.tar.gz
-          test -s zomaos-release.p12 && test -s signing-info.txt
-          source signing-info.txt
+          if [ -n "${KEYSTORE_B64:-}" ]; then
+            # Source 1: the keystore file itself, stored as a repository secret.
+            test -n "${KEYSTORE_PASSWORD:-}" || { echo 'Missing ZOMAOS_KEYSTORE_PASSWORD secret'; exit 1; }
+            printf '%s' "$KEYSTORE_B64" | base64 -d > zomaos-release.p12
+            ZOMAOS_RELEASE_STORE_PASSWORD="$KEYSTORE_PASSWORD"
+            ZOMAOS_RELEASE_KEY_ALIAS="${KEY_ALIAS_IN:-zomaos}"
+            ZOMAOS_RELEASE_KEY_PASSWORD="${KEY_PASSWORD_IN:-$KEYSTORE_PASSWORD}"
+          else
+            test -n "$BACKUP_PASSWORD" || { echo 'Missing ZOMAOS_BACKUP_PASSWORD secret'; exit 1; }
+            if [ -n "${BACKUP_B64:-}" ]; then
+              # Source 2: the encrypted backup file (zomaos-signing-backup.tar.gz.enc) stored as a repository secret.
+              printf '%s' "$BACKUP_B64" | base64 -d > zomaos-signing-backup.tar.gz.enc
+            else
+              # Source 3 (old way): artifact of the key-generation run. Expires after its retention period.
+              RUN_ID="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow generate-signing-key.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+              test -n "$RUN_ID" || { echo 'No successful key-generation run found'; exit 1; }
+              gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name ZomaOS-encrypted-signing-key-backup --dir "$RUNNER_TEMP/signing"
+            fi
+            printf '%s' "$BACKUP_PASSWORD" | openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 200000 -in zomaos-signing-backup.tar.gz.enc -out signing-backup.tar.gz -pass stdin
+            tar -xzf signing-backup.tar.gz
+            test -s zomaos-release.p12 && test -s signing-info.txt
+            source signing-info.txt
+          fi
+          test -s zomaos-release.p12
+          echo "::add-mask::$ZOMAOS_RELEASE_STORE_PASSWORD"
+          echo "::add-mask::$ZOMAOS_RELEASE_KEY_PASSWORD"
+          GOT="$(keytool -list -v -storetype PKCS12 -keystore zomaos-release.p12 -storepass "$ZOMAOS_RELEASE_STORE_PASSWORD" -alias "$ZOMAOS_RELEASE_KEY_ALIAS" 2>/dev/null | sed -n 's/^[[:space:]]*SHA256:[[:space:]]*//p' | head -1)"
+          echo "Signing certificate SHA-256: $GOT"
+          test "$GOT" = "$EXPECTED_SHA256" || { echo 'Wrong signing key: not the shipped Free key. Stopping.'; exit 1; }
           {
             echo "ZOMAOS_KEYSTORE_PATH=$RUNNER_TEMP/signing/zomaos-release.p12"
             echo "ZOMAOS_STORE_PASSWORD=$ZOMAOS_RELEASE_STORE_PASSWORD"
             echo "ZOMAOS_KEY_ALIAS=$ZOMAOS_RELEASE_KEY_ALIAS"
             echo "ZOMAOS_KEY_PASSWORD=$ZOMAOS_RELEASE_KEY_PASSWORD"
           } >> "$GITHUB_ENV"
-          echo "::add-mask::$ZOMAOS_RELEASE_STORE_PASSWORD"
-          echo "::add-mask::$ZOMAOS_RELEASE_KEY_PASSWORD"
           rm -f signing-backup.tar.gz signing-info.txt
       - name: Build with Android Gradle Plugin
         run: gradle --no-daemon clean assembleRelease

@@ -99,19 +99,21 @@ public class MainActivity extends Activity {
     // Small finger movement is normal on resistive/older car touchscreens.
     static final float DOCK_LONG_PRESS_SLOP=18f;
     static final float DOCK_RELEASE_SLOP=32f;
+    static final String[] EMERALD_DOCK={"RADIO","MUSIC","NAVIGATION","APPS","BLUETOOTH"};
     String dockLabel(int index){
         String pkg=getPreferences(MODE_PRIVATE).getString("dock_pkg_"+index,"");
-        if(pkg.length()==0)return dockDefaults[index];
+        if(pkg.length()==0)return appearance==3?EMERALD_DOCK[index]:dockDefaults[index];
         try{return String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg,0)));}
         catch(Exception e){return dockDefaults[index];}
     }
     void activateDock(int index){
         String pkg=getPreferences(MODE_PRIVATE).getString("dock_pkg_"+index,"");
-        if(index==2){openAndroidAuto();return;}
+        if(index==2&&appearance!=3){openAndroidAuto();return;}
         if(pkg.length()>0){Intent intent=getPackageManager().getLaunchIntentForPackage(pkg);
             if(intent!=null){stopAudio();startActivity(intent);return;}
             toast("App unavailable. Restore shortcut in long press.");return;
         }
+        if(appearance==3){if(index==0)openRadio();else if(index==1)musicHub();else if(index==2)openNavApp();else if(index==3)showAppCenter();else openFactoryBluetooth();return;}
         if(index==0)openRememberedUsb();
         else if(index==1)openRadio();
         else if(index==2)openAndroidAuto();
@@ -184,12 +186,17 @@ public class MainActivity extends Activity {
         super.onWindowFocusChanged(hasFocus);
         if(hasFocus)applyEdgeToEdge();
     }
-    @Override public void onCreate(Bundle b){super.onCreate(b);installCrashLog();ar="ar".equals(getPreferences(MODE_PRIVATE).getString("lang","en"));gpsInit();applyEdgeToEdge();centerMode=getPreferences(MODE_PRIVATE).getInt("centerMode",0);theme=getPreferences(MODE_PRIVATE).getInt("theme",0);appearance=getPreferences(MODE_PRIVATE).getInt("appearance",0);premiumFps=getPreferences(MODE_PRIVATE).getInt("premiumFps",30);premiumGaugeMode=getPreferences(MODE_PRIVATE).getInt("premiumGaugeMode",0);premiumDayMode=getPreferences(MODE_PRIVATE).getInt("premiumDayMode",2);premiumSceneMode=getPreferences(MODE_PRIVATE).getInt("premiumScene",0);if(premiumFps!=10&&premiumFps!=20&&premiumFps!=30)premiumFps=30;shuffleMode=getPreferences(MODE_PRIVATE).getBoolean("shuffleMode",false);repeatMode=getPreferences(MODE_PRIVATE).getInt("repeatMode",0);if(appearance<0||appearance>2)appearance=0;carbonClock=getPreferences(MODE_PRIVATE).getBoolean("carbonClock",true);loadN14Skin();showAnalog=getPreferences(MODE_PRIVATE).getBoolean("showAnalog",true);clock12=getPreferences(MODE_PRIVATE).getBoolean("clock12",false);audioManager=(AudioManager)getSystemService(AUDIO_SERVICE);dashboard=new Dashboard();setContentView(dashboard);dashboard.setClickable(true);startMusicDiscovery();try{restoreUsbFolder();}catch(Throwable err){android.util.Log.e("ZomaOS","USB restore failed during launcher startup",err);}resumeHandler.postDelayed(resumeTick,5000);resumeLastUsbOnce();registerWheelKeys();loadWelcomePrefs();registerScreenWake();startWelcome();ui.postDelayed(new Runnable(){public void run(){maybeShowLauncherHint();}},6000);}
+    @Override public void onCreate(Bundle b){super.onCreate(b);installCrashLog();ar="ar".equals(getPreferences(MODE_PRIVATE).getString("lang","en"));gpsInit();applyEdgeToEdge();centerMode=getPreferences(MODE_PRIVATE).getInt("centerMode",0);theme=getPreferences(MODE_PRIVATE).getInt("theme",0);appearance=getPreferences(MODE_PRIVATE).getInt("appearance",0);premiumFps=getPreferences(MODE_PRIVATE).getInt("premiumFps",30);premiumGaugeMode=getPreferences(MODE_PRIVATE).getInt("premiumGaugeMode",0);premiumDayMode=getPreferences(MODE_PRIVATE).getInt("premiumDayMode",2);premiumSceneMode=getPreferences(MODE_PRIVATE).getInt("premiumScene",0);if(premiumFps!=10&&premiumFps!=20&&premiumFps!=30)premiumFps=30;shuffleMode=getPreferences(MODE_PRIVATE).getBoolean("shuffleMode",false);repeatMode=getPreferences(MODE_PRIVATE).getInt("repeatMode",0);if(appearance<0||appearance>3)appearance=0;carbonClock=getPreferences(MODE_PRIVATE).getBoolean("carbonClock",true);loadN14Skin();showAnalog=getPreferences(MODE_PRIVATE).getBoolean("showAnalog",true);clock12=getPreferences(MODE_PRIVATE).getBoolean("clock12",false);audioManager=(AudioManager)getSystemService(AUDIO_SERVICE);dashboard=new Dashboard();setContentView(dashboard);dashboard.setClickable(true);startMusicDiscovery();try{restoreUsbFolder();}catch(Throwable err){android.util.Log.e("ZomaOS","USB restore failed during launcher startup",err);}resumeHandler.postDelayed(resumeTick,5000);resumeLastUsbOnce();registerWheelKeys();loadWelcomePrefs();registerScreenWake();startWelcome();ui.postDelayed(new Runnable(){public void run(){maybeShowLauncherHint();}},6000);}
     // Load only the selected scene and eight small themed assets. No GIF or frame loop.
     void recycleN14(Bitmap b){if(b!=null&&!b.isRecycled())b.recycle();}
     void loadN14Skin(){
         // V15.3 renders the selected 800x480 master only. Legacy V14 scene assets are not loaded.
         recycleN14(masterArtwork);
+        if(appearance==3){
+            // Swappable artwork: assets/master_emerald.jpg (800x480). Kept out of res/ so the release workflow's resource pruning cannot remove it.
+            try{java.io.InputStream in=getAssets().open("master_emerald.jpg");masterArtwork=BitmapFactory.decodeStream(in);in.close();}catch(Throwable e){masterArtwork=null;}
+            return;
+        }
         int masterId=appearance==2?R.drawable.master_carbon:appearance==1?R.drawable.master_pearl:R.drawable.master_electric;
         masterArtwork=BitmapFactory.decodeResource(getResources(),masterId);
     }
@@ -335,7 +342,56 @@ public class MainActivity extends Activity {
         catch(Exception e){try{startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));}
         catch(Exception ignored){toast("System settings unavailable");}}
     }
+    // Native radio app chosen by the user (any installed app). Empty = the existing Geely com.spd.radio path.
+    String customRadioPkg(){return getPreferences(MODE_PRIVATE).getString("nativeRadioPkg","");}
+    String customRadioLabel(){String k=customRadioPkg();if(k.length()==0)return "";try{return String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(k,0)));}catch(Throwable e){return k;}}
+    long radioOkAt=0L;boolean radioOk=true;
+    // True only when the radio buttons can really work: Geely radio present, or the chosen app has a media-button receiver.
+    boolean radioKeysOk(){
+        long n=SystemClock.uptimeMillis();if(n-radioOkAt<3000L)return radioOk;radioOkAt=n;
+        try{
+            String k=customRadioPkg();
+            if(k.length()==0){radioOk=getPackageManager().getLaunchIntentForPackage("com.spd.radio")!=null;return radioOk;}
+            Intent probe=new Intent(Intent.ACTION_MEDIA_BUTTON);probe.setPackage(k);
+            List<ResolveInfo> rx=getPackageManager().queryBroadcastReceivers(probe,0);
+            radioOk=rx!=null&&!rx.isEmpty();
+        }catch(Throwable e){radioOk=false;}
+        return radioOk;
+    }
+    boolean customRadioKey(int code){
+        try{
+            Intent probe=new Intent(Intent.ACTION_MEDIA_BUTTON);probe.setPackage(customRadioPkg());
+            List<ResolveInfo> rx=getPackageManager().queryBroadcastReceivers(probe,0);
+            if(rx==null||rx.isEmpty()){toast("This radio app does not accept media keys - use its own screen");return false;}
+            for(ResolveInfo r:rx)for(int act=0;act<2;act++){
+                Intent i=new Intent(Intent.ACTION_MEDIA_BUTTON);
+                i.setComponent(new ComponentName(r.activityInfo.packageName,r.activityInfo.name));
+                i.putExtra(Intent.EXTRA_KEY_EVENT,new KeyEvent(act==0?KeyEvent.ACTION_DOWN:KeyEvent.ACTION_UP,code));
+                sendBroadcast(i);
+            }
+            return true;
+        }catch(Throwable e){return false;}
+    }
+    void chooseRadioApp(final Runnable back){
+        Intent probe=new Intent(Intent.ACTION_MAIN);probe.addCategory(Intent.CATEGORY_LAUNCHER);
+        final ArrayList<ResolveInfo> apps=new ArrayList<ResolveInfo>(getPackageManager().queryIntentActivities(probe,0));
+        Collections.sort(apps,new Comparator<ResolveInfo>(){public int compare(ResolveInfo a,ResolveInfo b){return String.valueOf(a.loadLabel(getPackageManager())).compareToIgnoreCase(String.valueOf(b.loadLabel(getPackageManager())));}});
+        final String[] names=new String[apps.size()+1];
+        names[0]="Factory default (Geely radio)";
+        for(int i=0;i<apps.size();i++)names[i+1]=String.valueOf(apps.get(i).loadLabel(getPackageManager()));
+        new AlertDialog.Builder(this).setTitle(tr("Radio app")).setItems(trA(names),new DialogInterface.OnClickListener(){public void onClick(DialogInterface d,int which){
+            getPreferences(MODE_PRIVATE).edit().putString("nativeRadioPkg",which==0?"":apps.get(which-1).activityInfo.packageName).apply();
+            radioOkAt=0L;dashboard.invalidate();if(back!=null)back.run();
+        }}).setNegativeButton(tr("Cancel"),null).show();
+    }
     void openRadio(){
+        if(customRadioPkg().length()>0){
+            try{Intent ci=getPackageManager().getLaunchIntentForPackage(customRadioPkg());
+                if(ci==null){toast("The selected radio app is not installed. Choose another in Settings");return;}
+                startActivity(ci);saveUsbPlaybackState();getPreferences(MODE_PRIVATE).edit().putString("last_audio_source","fm").apply();stopAudio();
+            }catch(Throwable e){toast("Radio app unavailable - check Settings");}
+            return;
+        }
         try {
             Intent i=getPackageManager().getLaunchIntentForPackage("com.spd.radio");
             if(i==null){i=new Intent();i.setClassName("com.spd.radio","com.spd.radio.MainActivity");}
@@ -470,6 +526,7 @@ public class MainActivity extends Activity {
         }catch(Throwable e){spdErr=String.valueOf(e);return false;}
     }
     boolean radioKey(int code){
+        if(customRadioPkg().length()>0)return customRadioKey(code);
         if(code==KeyEvent.KEYCODE_MEDIA_NEXT&&radioSend(10005,0,0))return true;
         if(code==KeyEvent.KEYCODE_MEDIA_PREVIOUS&&radioSend(10006,0,0))return true;
         // RadioService.apk listens for this broadcast itself (command 5 = next station, 4 = previous), read from its code.
@@ -814,12 +871,12 @@ public class MainActivity extends Activity {
     }
     // Best-effort media keys. Steering wheel may be routed privately by the factory MCU.
     @Override public boolean onKeyDown(int keyCode,KeyEvent event){logKey("Key",keyCode,KeyEvent.ACTION_DOWN);
-        if(keyCode==KeyEvent.KEYCODE_MEDIA_NEXT){if(usbMode)nextUsb(1);else if(localMode)nextLocal(1);else return super.onKeyDown(keyCode,event);return true;}
-        if(keyCode==KeyEvent.KEYCODE_MEDIA_PREVIOUS){if(usbMode)nextUsb(-1);else if(localMode)nextLocal(-1);else return super.onKeyDown(keyCode,event);return true;}
+        if(keyCode==KeyEvent.KEYCODE_MEDIA_NEXT){if(usbMode)nextUsb(1);else if(localMode)nextLocal(1);else if(customRadioPkg().length()>0&&fmMode()&&radioKeysOk())radioKey(keyCode);else return super.onKeyDown(keyCode,event);return true;}
+        if(keyCode==KeyEvent.KEYCODE_MEDIA_PREVIOUS){if(usbMode)nextUsb(-1);else if(localMode)nextLocal(-1);else if(customRadioPkg().length()>0&&fmMode()&&radioKeysOk())radioKey(keyCode);else return super.onKeyDown(keyCode,event);return true;}
         if(keyCode==KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE||keyCode==KeyEvent.KEYCODE_HEADSETHOOK){if(localPlayer!=null){togglePlayback();return true;}}
         return super.onKeyDown(keyCode,event);
     }
-    void chooseAppearance(){final String[] choices={"Electric Night", "Pearl Day", "Carbon Sport"};new AlertDialog.Builder(this).setTitle(tr("Accent color")).setSingleChoiceItems(choices,appearance,new DialogInterface.OnClickListener(){public void onClick(DialogInterface d,int n){appearance=n;getPreferences(MODE_PRIVATE).edit().putInt("appearance",n).apply();loadN14Skin();dashboard.invalidate();d.dismiss();returnToSettings();}}).setNegativeButton(tr("Cancel"),null).show();}
+    void chooseAppearance(){final String[] choices={"Electric Night", "Pearl Day", "Carbon Sport", "Universal - Emerald Edition"};new AlertDialog.Builder(this).setTitle(tr("Accent color")).setSingleChoiceItems(choices,appearance,new DialogInterface.OnClickListener(){public void onClick(DialogInterface d,int n){appearance=n;getPreferences(MODE_PRIVATE).edit().putInt("appearance",n).apply();loadN14Skin();dashboard.invalidate();d.dismiss();returnToSettings();}}).setNegativeButton(tr("Cancel"),null).show();}
     void chooseClockFormat(){final String[] choices={"24 hour", "12 hour AM/PM"};new AlertDialog.Builder(this).setTitle(tr("Clock format")).setSingleChoiceItems(choices,clock12?1:0,new DialogInterface.OnClickListener(){public void onClick(DialogInterface d,int n){clock12=n==1;getPreferences(MODE_PRIVATE).edit().putBoolean("clock12",clock12).apply();dashboard.invalidate();d.dismiss();}}).setNegativeButton(tr("Cancel"),null).show();}
     String clockText(){return new SimpleDateFormat(clock12?"hh:mm a":"HH:mm",Locale.ENGLISH).format(new Date());}
     // Category-first settings for 800x480 resistive displays (API 16 compatible).
@@ -950,11 +1007,13 @@ public class MainActivity extends Activity {
     // THEME / SCREEN / PERFORMANCE. Smoothness is grayed out when the animated theme is off.
     void showDisplaySettings(){
         final String[] dayNames={"Day","Night","Auto (sunrise - sunset)"};
-        final String[] accentNames={"Electric Night","Pearl Day","Carbon Sport"};
+        final String[] accentNames={"Electric Night","Pearl Day","Carbon Sport","Universal - Emerald Edition"};
         final Runnable self=new Runnable(){public void run(){showDisplaySettings();}};
         ArrayList<String> r=new ArrayList<String>();ArrayList<Runnable> a=new ArrayList<Runnable>();
         sHead(r,a,"THEME");
-        sRow(r,a,"Accent color: "+accentNames[appearance<0||appearance>2?0:appearance],new Runnable(){public void run(){settingsReturn=self;chooseAppearance();}});
+        sRow(r,a,"Accent color: "+accentNames[appearance<0||appearance>3?0:appearance],new Runnable(){public void run(){settingsReturn=self;chooseAppearance();}});
+        sHead(r,a,"RADIO");
+        sRow(r,a,"Radio app: "+(customRadioPkg().length()==0?"Factory default":customRadioLabel())+"\nPick the radio app installed on your unit. Steering-wheel buttons work only if that app accepts media keys",new Runnable(){public void run(){chooseRadioApp(self);}});
         sHead(r,a,"SCREEN");
         sRow(r,a,"Language: "+(ar?"\u0627\u0644\u0639\u0631\u0628\u064a\u0629":"English")+"\nEnglish or Arabic",new Runnable(){public void run(){toggleLanguage();}});
         sRow(r,a,"Clock format: "+(clock12?"12 hour":"24 hour"),new Runnable(){public void run(){clock12=!clock12;getPreferences(MODE_PRIVATE).edit().putBoolean("clock12",clock12).apply();dashboard.invalidate();showDisplaySettings();}});
@@ -1635,6 +1694,7 @@ public class MainActivity extends Activity {
         "Electric Night","\u0644\u064a\u0644 \u0643\u0647\u0631\u0628\u0627\u0626\u064a",
         "Pearl Day","\u0646\u0647\u0627\u0631 \u0644\u0624\u0644\u0624\u064a",
         "Carbon Sport","\u0643\u0631\u0628\u0648\u0646 \u0631\u064a\u0627\u0636\u064a",
+        "Universal - Emerald Edition","\u064a\u0648\u0646\u064a\u0641\u0631\u0633\u0627\u0644 - \u0625\u0635\u062f\u0627\u0631 \u0627\u0644\u0632\u0645\u0631\u062f",
         "24 hour","24 \u0633\u0627\u0639\u0629",
         "12 hour","12 \u0633\u0627\u0639\u0629",
         "12 hour AM/PM","12 \u0633\u0627\u0639\u0629 \u0635/\u0645",
@@ -2117,7 +2177,137 @@ public class MainActivity extends Activity {
             centerText("km/h",mx,my+16.5f*k,7.5f*k,Color.argb(210,200,220,235),false);
             if(simulated)centerText("DEMO",mx,my-9.5f*k,7.5f*k,col("#FFCE65"),true);
         }
+        // ---- Universal - Emerald Edition (appearance 3) ----
+        // Background is the swappable asset res/drawable-nodpi/master_emerald.jpg (800x480). Everything else is drawn in code.
+        // Uses the same touch geometry as the other themes: sidebar x<107, player y310-359, dock y382-472.
+        final android.graphics.Path emPath=new android.graphics.Path();
+        void emGauge(float cx,float cy,float r,int value,int max,String unit,int accent){
+            boolean have=value>=0;
+            p.reset();p.setAntiAlias(true);p.setStyle(Paint.Style.FILL);
+            p.setColor(Color.argb(150,4,12,12));c.drawCircle(cx,cy,r,p);
+            RectF arc=new RectF(cx-r+5,cy-r+5,cx+r-5,cy+r-5);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeWidth(5f);p.setColor(Color.argb(have?70:40,255,255,255));
+            c.drawArc(arc,135,270,false,p);
+            if(have){
+                float f=Math.max(0f,Math.min(1f,value/(float)max));
+                if(f>.01f){p.setStrokeWidth(5f);p.setColor(accent);c.drawArc(arc,135,270*f,false,p);}
+            }
+            p.setStyle(Paint.Style.FILL);
+            if(have){
+                centerText(String.valueOf(value),cx,cy+6,r>38?22:19,Color.WHITE,true);
+                centerText(unit,cx,cy+r*.55f,9,col("#9FD9C6"),false);
+            }else{
+                centerText("--",cx,cy+6,r>38?22:19,Color.argb(110,200,225,215),true);
+            }
+        }
+        void emIcon(int kind,float cx,float cy,int color){
+            p.reset();p.setAntiAlias(true);p.setColor(color);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.2f);
+            p.setStrokeJoin(Paint.Join.ROUND);p.setStrokeCap(Paint.Cap.ROUND);
+            if(kind==0){ // home
+                emPath.reset();emPath.moveTo(cx-13,cy);emPath.lineTo(cx,cy-12);emPath.lineTo(cx+13,cy);c.drawPath(emPath,p);
+                c.drawRect(cx-9,cy,cx+9,cy+12,p);
+            }else if(kind==1){ // navigation arrow
+                emPath.reset();emPath.moveTo(cx,cy-14);emPath.lineTo(cx+11,cy+12);emPath.lineTo(cx,cy+5);emPath.lineTo(cx-11,cy+12);emPath.close();c.drawPath(emPath,p);
+            }else if(kind==2){ // music note
+                c.drawLine(cx+6,cy-12,cx+6,cy+7,p);c.drawLine(cx+6,cy-12,cx-7,cy-8,p);c.drawLine(cx-7,cy-8,cx-7,cy+10,p);
+                c.drawCircle(cx+1,cy+8,5,p);c.drawCircle(cx-12,cy+10,5,p);
+            }else if(kind==3){ // phone handset (simple)
+                RectF b=new RectF(cx-8,cy-13,cx+8,cy+13);c.drawRoundRect(b,4,4,p);c.drawLine(cx-3,cy+9,cx+3,cy+9,p);
+            }else if(kind==4){ // settings ring
+                c.drawCircle(cx,cy,9,p);c.drawCircle(cx,cy,3,p);
+                for(int k=0;k<8;k++){double a=k*Math.PI/4;c.drawLine(cx+(float)Math.cos(a)*11,cy+(float)Math.sin(a)*11,cx+(float)Math.cos(a)*14,cy+(float)Math.sin(a)*14,p);}
+            }else if(kind==5){ // apps grid
+                for(int row=0;row<2;row++)for(int column=0;column<2;column++){float l=cx-13+column*15,t=cy-13+row*15;c.drawRoundRect(new RectF(l,t,l+11,t+11),2,2,p);}
+            }else if(kind==6){ // bluetooth rune
+                emPath.reset();emPath.moveTo(cx-8,cy-8);emPath.lineTo(cx+8,cy+8);emPath.lineTo(cx,cy+15);emPath.lineTo(cx,cy-15);emPath.lineTo(cx+8,cy-8);emPath.lineTo(cx-8,cy+8);c.drawPath(emPath,p);
+            }
+            p.setStyle(Paint.Style.FILL);
+        }
+        void emCircle(float x,float y,float r,String glyph,boolean active,boolean enabled,int accent){
+            int a=enabled?255:90;
+            fill(Color.argb(a,14,38,34));c.drawCircle(x,y,r,p);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(active&&enabled?2.4f:1.3f);
+            p.setColor(active&&enabled?accent:Color.argb(a,90,150,130));c.drawCircle(x,y,r-1,p);
+            p.setStyle(Paint.Style.FILL);
+            centerText(glyph,x,y+5,r>19?19:r>16?16:14,Color.argb(a,255,255,255),true);
+        }
+        void drawEmerald(){
+            int accent=col("#22E6A8");int fg=Color.WHITE;int muted=col("#9FC9BB");
+            fill(Color.BLACK);c.drawRect(0,0,800,480,p);
+            if(masterArtwork!=null&&!masterArtwork.isRecycled())c.drawBitmap(masterArtwork,null,new RectF(0,0,800,480),p);
+            // Left sidebar
+            p.reset();p.setAntiAlias(true);p.setStyle(Paint.Style.FILL);p.setColor(Color.argb(150,4,14,12));
+            c.drawRoundRect(new RectF(6,62,100,356),12,12,p);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.2f);p.setColor(Color.argb(110,34,230,168));
+            c.drawRoundRect(new RectF(6,62,100,356),12,12,p);
+            String[] sl={"Home","Navigation","Music","Phone","Settings"};
+            float[] sy={95,154,211,269,326};
+            for(int i=0;i<5;i++){emIcon(i,53,sy[i]-6,i==0?accent:col("#CFEFE5"));centerText(tr(sl[i]),53,sy[i]+24,9,muted,false);}
+            // Top bar: badge, Wi-Fi/BT links
+            fill(Color.argb(140,4,14,12));c.drawRoundRect(new RectF(410,5,791,32),8,8,p);
+            text("Wi-Fi",542,23,12,muted,false);
+            text("BT",595,23,12,muted,false);
+            fill(accent);c.drawRoundRect(new RectF(650,9,784,28),9,9,p);
+            centerText("ZomaOS",717,23,13,col("#03150F"),true);
+            // Clock and date
+            Calendar now=Calendar.getInstance();
+            text(clockText(),116,98,54,fg,true);
+            text(new SimpleDateFormat("EEE, d MMM",Locale.ENGLISH).format(now.getTime()),120,126,15,muted,false);
+            if(simulated){fill(col("#FFB040"));c.drawRoundRect(new RectF(120,134,196,154),6,6,p);centerText("DEMO",158,149,12,Color.BLACK,true);}
+            // Two gauges. Speed from the phone GPS (or Demo Mode); RPM only from a real source. Empty and dimmed otherwise.
+            emGauge(160,222,42,speed,200,"km/h",accent);
+            emGauge(256,222,42,rpm,8000,"rpm",accent);
+            // Compact music / radio widget
+            float pl=116,pr=764,pt=310,pb=359;
+            fill(Color.argb(225,6,20,18));c.drawRoundRect(new RectF(pl,pt,pr,pb),7,7,p);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1f);p.setColor(Color.argb(120,34,230,168));c.drawRoundRect(new RectF(pl,pt,pr,pb),7,7,p);p.setStyle(Paint.Style.FILL);
+            float artX=pl+5;
+            if(albumArt!=null&&!albumArt.isRecycled()){fill(Color.WHITE);c.drawBitmap(albumArt,null,new RectF(artX,314,artX+40,354),p);}
+            else{fill(col("#12302A"));c.drawRoundRect(new RectF(artX,314,artX+40,354),3,3,p);
+                if(!usbMode&&!localMode&&fmMode())radioGlyph(artX+20,334,accent);else centerText("\u266b",artX+20,342,23,accent,true);}
+            boolean fmBar=!usbMode&&!localMode&&fmMode();
+            String cust=customRadioLabel();
+            String title=(usbMode||localMode)?trackTitle:fmBar?"Radio":"Choose USB music";
+            String artist=(usbMode||localMode)?trackArtist:fmBar?(cust.length()>0?"Radio app: "+cust:(musicActive()?"Playing in factory radio":"Factory radio, last source - tap to open")):"USB MUSIC";
+            if(title==null||title.length()==0)title="Choose USB music";
+            if(artist==null)artist="";
+            float tx=artX+48,barRight=530;
+            p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));p.setTextSize(12);
+            title=TextUtils.ellipsize(title,new android.text.TextPaint(p),barRight-tx,TextUtils.TruncateAt.END).toString();
+            text(title,tx,326,12,fg,true);
+            p.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));p.setTextSize(10);
+            artist=TextUtils.ellipsize(artist,new android.text.TextPaint(p),barRight-tx,TextUtils.TruncateAt.END).toString();
+            text(artist,tx,338,10,muted,false);
+            fill(col("#2A4A42"));c.drawRoundRect(new RectF(tx,346,barRight,349),2,2,p);
+            if(localPlayer!=null){try{int du=localPlayer.getDuration(),po=localPlayer.getCurrentPosition();
+                if(du>0){float f=Math.max(0f,Math.min(1f,po/(float)du));fill(accent);c.drawRoundRect(new RectF(tx,346,tx+(barRight-tx)*f,349),2,2,p);fill(fg);c.drawCircle(tx+(barRight-tx)*f,347.5f,3,p);}
+            }catch(Exception ignored){}}
+            boolean skipOk=!fmBar||radioKeysOk();
+            emCircle(542,335,15,"\u21c4",shuffleMode,true,accent);
+            emCircle(584,335,17,"\u25c0",false,skipOk,accent);
+            emCircle(631,335,21,localPlayer!=null&&localPlayer.isPlaying()?"\u2161":"\u25b6",true,true,accent);
+            emCircle(680,335,17,"\u25b6",false,skipOk,accent);
+            emCircle(725,335,15,repeatMode==2?"\u21bb\u00b9":"\u21bb",repeatMode!=0,true,accent);
+            // Dock: Radio, Music, Navigation, Apps, Bluetooth
+            p.reset();p.setAntiAlias(true);p.setStyle(Paint.Style.FILL);p.setColor(Color.argb(150,4,14,12));
+            c.drawRoundRect(new RectF(70,384,787,470),12,12,p);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.2f);p.setColor(Color.argb(110,34,230,168));
+            c.drawRoundRect(new RectF(70,384,787,470),12,12,p);
+            int[] dk={-1,2,1,5,6};
+            for(int i=0;i<5;i++){
+                float mx=(dockEdges[i]+dockEdges[i+1])/2f;
+                if(dk[i]<0){p.reset();radioGlyph(mx,418,col("#CFEFE5"));}else emIcon(dk[i],mx,416,col("#CFEFE5"));
+                fitCenteredText(tr(dockLabel(i)),mx,458,11,dockEdges[i+1]-dockEdges[i]-14,muted,false);
+            }
+            if(pressedDock>=0&&pressedDock<5){
+                float l=dockEdges[pressedDock]+5,r=dockEdges[pressedDock+1]-5;
+                p.reset();p.setAntiAlias(true);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2f);p.setColor(accent);
+                c.drawRoundRect(new RectF(l,386,r,468),8,8,p);p.setStyle(Paint.Style.FILL);
+            }
+        }
         void drawMasterV15(){
+            if(appearance==3){drawEmerald();return;}
             boolean day=appearance==1;
             int accent=appearance==2?col("#FF435A"):day?col("#1679C4"):col("#2BDBFF");
             int fg=day?col("#172A40"):Color.WHITE;
@@ -2494,7 +2684,7 @@ public class MainActivity extends Activity {
             // Legacy V15 artwork retains its original five-icon sidebar.
             if(!premiumMotion&&x<107&&y>=65&&y<354){
                 if(y<125)return true;
-                if(y<183){openAndroidAuto();return true;}
+                if(y<183){if(appearance==3)openNavApp();else openAndroidAuto();return true;}
                 if(y<240){musicHub();return true;}
                 if(y<298){openFactoryPhone();return true;}
                 showZomaSettings();return true;

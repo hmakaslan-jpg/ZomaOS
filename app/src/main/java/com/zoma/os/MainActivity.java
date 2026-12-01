@@ -1148,12 +1148,106 @@ public class MainActivity extends Activity {
           .setMessage("ZomaOS V15.9.1"+(ver.length()>0?" ("+ver+")":"")+"\nA themeable home screen for older Android head units.\n\nProject: github.com/hmakaslan-jpg/ZomaOS\nSupport the project: ko-fi.com/zomaos\n\nIndependent project, not affiliated with Geely or Google.")
           .setPositiveButton(tr("OK"),null).show();
     }
+    // ---- Get Premium screen: information only. Small preview thumbnails and a QR image from assets/getpremium. No Premium code, no activation here. ----
+    static final String PREMIUM_URL="https://makaslan.gumroad.com/l/pnqjkf";
+    android.graphics.Bitmap gpAsset(String name,int scaleTo){
+        try{
+            java.io.InputStream in=getAssets().open("getpremium/"+name);
+            android.graphics.Bitmap b=BitmapFactory.decodeStream(in);in.close();
+            if(b!=null&&scaleTo>0&&b.getWidth()>0){int k=Math.max(1,scaleTo/b.getWidth());b=android.graphics.Bitmap.createScaledBitmap(b,b.getWidth()*k,b.getHeight()*k,false);}
+            return b;
+        }catch(Throwable t){return null;}
+    }
+    TextView gpText(String s,int size,int color,boolean bold){
+        TextView t=new TextView(this);t.setText(tr(s));t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(Typeface.DEFAULT_BOLD);return t;
+    }
+    void showGetPremium(){
+        final int cyan=Color.rgb(45,227,255),gold=Color.rgb(255,205,100),dim=Color.rgb(170,190,205);
+        final Dialog dlg=new Dialog(this);dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
+        android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor(Color.argb(245,8,18,28));bg.setCornerRadius(dp(14));bg.setStroke(dp(1),Color.argb(120,45,227,255));
+        root.setBackgroundDrawable(bg);root.setPadding(dp(14),dp(10),dp(14),dp(12));
+        LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(gpText("Get ZomaOS Premium",21,Color.WHITE,true),new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f));
+        TextView close=gpText("CLOSE",15,cyan,true);close.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable cb=new android.graphics.drawable.GradientDrawable();cb.setColor(Color.argb(60,45,227,255));cb.setCornerRadius(dp(10));close.setBackgroundDrawable(cb);close.setPadding(dp(18),dp(8),dp(18),dp(8));
+        close.setOnClickListener(new View.OnClickListener(){public void onClick(View v){dlg.dismiss();}});head.addView(close);
+        root.addView(head,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        ScrollView sv=new ScrollView(this);sv.setFillViewport(false);
+        LinearLayout c=new LinearLayout(this);c.setOrientation(LinearLayout.VERTICAL);c.setPadding(dp(2),dp(8),dp(2),dp(4));
+        c.addView(gpText("One-time purchase: $4.99",22,gold,true));
+        c.addView(gpText("Pay once. No subscription. The Free Edition keeps working as it is.",13,dim,false));
+        // Small preview thumbnails (216x130). Captions say what they show.
+        LinearLayout pr=new LinearLayout(this);pr.setOrientation(LinearLayout.HORIZONTAL);pr.setPadding(0,dp(10),0,dp(4));
+        String[][] pv={{"prev_night.jpg","Animated night theme"},{"prev_day.jpg","Animated day theme"},{"prev_vehicle.jpg","Vehicle Customization"}};
+        for(int i=0;i<pv.length;i++){
+            LinearLayout cell=new LinearLayout(this);cell.setOrientation(LinearLayout.VERTICAL);cell.setGravity(Gravity.CENTER_HORIZONTAL);
+            ImageView iv=new ImageView(this);iv.setScaleType(ImageView.ScaleType.FIT_CENTER);iv.setAdjustViewBounds(true);
+            android.graphics.Bitmap bm=gpAsset(pv[i][0],0);if(bm!=null)iv.setImageBitmap(bm);
+            android.graphics.drawable.GradientDrawable ib=new android.graphics.drawable.GradientDrawable();ib.setStroke(dp(1),Color.argb(140,255,205,100));ib.setCornerRadius(dp(6));iv.setBackgroundDrawable(ib);iv.setPadding(dp(1),dp(1),dp(1),dp(1));
+            cell.addView(iv,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+            TextView cap=gpText(pv[i][1],12,dim,false);cap.setGravity(Gravity.CENTER);cell.addView(cap);
+            LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f);cl.setMargins(dp(3),0,dp(3),0);pr.addView(cell,cl);
+        }
+        c.addView(pr);
+        c.addView(gpText("Small previews only. The real screens are in Premium.",11,dim,false));
+        // Comparison
+        c.addView(gpText("FREE vs PREMIUM",15,cyan,true),gpPad(10,2));
+        String[][] cmp={
+            {"Four static themes (Electric Night, Pearl Day, Carbon Sport, Emerald)","Free + Premium"},
+            {"Phone GPS over Wi-Fi, OBD, music, radio, shortcuts, backup","Free + Premium"},
+            {"Animated theme: moving car and gauges, day and night scenes","Premium only"},
+            {"Round offline map in the gauge (Mapsforge map files)","Premium only"},
+            {"Vehicle Customization: manufacturer, logo and vehicle image","Premium only"}};
+        for(int i=0;i<cmp.length;i++){
+            LinearLayout rw=new LinearLayout(this);rw.setGravity(Gravity.CENTER_VERTICAL);rw.setPadding(dp(8),dp(5),dp(8),dp(5));
+            boolean only=cmp[i][1].equals("Premium only");
+            android.graphics.drawable.GradientDrawable rb=new android.graphics.drawable.GradientDrawable();rb.setColor(only?Color.argb(40,255,205,100):Color.argb(40,30,50,66));rb.setCornerRadius(dp(8));rw.setBackgroundDrawable(rb);
+            rw.addView(gpText(cmp[i][0],13,Color.WHITE,false),new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f));
+            TextView tag=gpText(only?"Premium only":"Free + Premium",13,only?gold:Color.rgb(90,220,150),true);tag.setGravity(Gravity.RIGHT);rw.addView(tag);
+            LinearLayout.LayoutParams rl=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);rl.setMargins(0,dp(2),0,dp(2));c.addView(rw,rl);
+        }
+        // QR + written URL
+        c.addView(gpText("BUY",15,cyan,true),gpPad(12,2));
+        LinearLayout qr=new LinearLayout(this);qr.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView qv=new ImageView(this);android.graphics.Bitmap qb=gpAsset("qr.png",dp(150));if(qb!=null)qv.setImageBitmap(qb);
+        qr.addView(qv,new LinearLayout.LayoutParams(dp(150),dp(150)));
+        LinearLayout qt=new LinearLayout(this);qt.setOrientation(LinearLayout.VERTICAL);qt.setPadding(dp(14),0,0,0);
+        qt.addView(gpText("Scan this code with your phone camera, or type this address on your phone:",14,Color.WHITE,false));
+        TextView url=gpText(PREMIUM_URL,15,cyan,true);url.setPadding(0,dp(6),0,dp(6));url.setTextIsSelectable(false);qt.addView(url);
+        qt.addView(gpText("One-time $4.99 on Gumroad. You get a license key and the Premium app download.",13,dim,false));
+        qr.addView(qt,new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f));c.addView(qr);
+        // Steps
+        c.addView(gpText("INSTALL AND ACTIVATE",15,cyan,true),gpPad(12,2));
+        String[] steps={
+            "1. Buy Premium on Gumroad with the code or address above.",
+            "2. In this app open Settings, System, Back up settings. Copy ZomaOS-settings.txt to a USB drive.",
+            "3. Uninstall ZomaOS Free, then install the Premium app you downloaded.",
+            "4. Open Premium and connect the unit to your phone hotspot. Enter your license key (Gumroad or Gift License) in the activation box and press Activate.",
+            "5. Settings, System, Restore settings, to bring your settings back."};
+        for(int i=0;i<steps.length;i++){TextView t=gpText(steps[i],13,Color.WHITE,false);t.setPadding(dp(4),dp(2),0,dp(2));c.addView(t);}
+        // Warning
+        LinearLayout wb=new LinearLayout(this);wb.setOrientation(LinearLayout.VERTICAL);wb.setPadding(dp(10),dp(8),dp(10),dp(8));
+        android.graphics.drawable.GradientDrawable wg=new android.graphics.drawable.GradientDrawable();wg.setColor(Color.argb(60,255,120,60));wg.setCornerRadius(dp(8));wg.setStroke(dp(1),Color.rgb(255,140,70));wb.setBackgroundDrawable(wg);
+        wb.addView(gpText("WARNING",14,Color.rgb(255,160,90),true));
+        wb.addView(gpText("Upgrading currently needs you to uninstall the Free Edition first. Free and Premium are signed with different certificates, so Android will not install one over the other. Uninstalling removes your Free settings, so back them up first (step 2).",13,Color.WHITE,false));
+        LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);wl.setMargins(0,dp(10),0,dp(4));c.addView(wb,wl);
+        sv.addView(c);
+        root.addView(sv,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,0,1f));
+        dlg.setContentView(root);
+        Window w=dlg.getWindow();w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        android.util.DisplayMetrics dm=getResources().getDisplayMetrics();
+        w.setLayout(Math.min(dm.widthPixels-dp(20),dp(780)),dm.heightPixels-dp(16));
+        trackOverlay(dlg);dlg.show();
+    }
+    LinearLayout.LayoutParams gpPad(int top,int bottom){LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.WRAP_CONTENT);l.setMargins(0,dp(top),0,dp(bottom));return l;}
     void showSystemSettings(){
         ArrayList<String> r=new ArrayList<String>();ArrayList<Runnable> a=new ArrayList<Runnable>();
         sHead(r,a,"ANDROID");
         sRow(r,a,"Android settings",new Runnable(){public void run(){launch(new String[]{},"settings");}});
         sRow(r,a,"Change default launcher\nShow the launcher chooser again",new Runnable(){public void run(){showDefaultLauncherReset();}});
         sHead(r,a,"ZOMAOS");
+        sRow(r,a,"Get ZomaOS Premium  ($4.99)\nPreviews, comparison, buy code and activation steps",new Runnable(){public void run(){showGetPremium();}});
         sRow(r,a,"About",new Runnable(){public void run(){showAboutDialog();}});
         sRow(r,a,"Back up settings\nSave to USB or unit storage",new Runnable(){public void run(){backupSettings();}});
         sRow(r,a,"Restore settings\nFrom ZomaOS-settings.txt on USB or storage",new Runnable(){public void run(){restoreSettings();}});
@@ -1591,6 +1685,34 @@ public class MainActivity extends Activity {
     static boolean ar=false;
     static HashMap<String,String> AR_MAP=null;
     static final String[] AR_PAIRS={
+        "Get ZomaOS Premium","\u0627\u062d\u0635\u0644 \u0639\u0644\u0649 ZomaOS Premium",
+        "Get ZomaOS Premium  ($4.99)","\u0627\u062d\u0635\u0644 \u0639\u0644\u0649 ZomaOS Premium  ($4.99)",
+        "Previews, comparison, buy code and activation steps","\u0645\u0639\u0627\u064a\u0646\u0627\u062a \u0648\u0645\u0642\u0627\u0631\u0646\u0629 \u0648\u0643\u0648\u062f \u0627\u0644\u0634\u0631\u0627\u0621 \u0648\u062e\u0637\u0648\u0627\u062a \u0627\u0644\u062a\u0641\u0639\u064a\u0644",
+        "One-time purchase: $4.99","\u0634\u0631\u0627\u0621 \u0644\u0645\u0631\u0629 \u0648\u0627\u062d\u062f\u0629: 4.99 \u062f\u0648\u0644\u0627\u0631",
+        "Pay once. No subscription. The Free Edition keeps working as it is.","\u0627\u062f\u0641\u0639 \u0645\u0631\u0629 \u0648\u0627\u062d\u062f\u0629. \u0628\u062f\u0648\u0646 \u0627\u0634\u062a\u0631\u0627\u0643. \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0645\u062c\u0627\u0646\u064a\u0629 \u062a\u0641\u0636\u0644 \u0634\u063a\u0627\u0644\u0629 \u0632\u064a \u0645\u0627 \u0647\u064a.",
+        "Animated night theme","\u0627\u0644\u062b\u064a\u0645 \u0627\u0644\u0645\u062a\u062d\u0631\u0643 \u0644\u064a\u0644\u0627\u064b",
+        "Animated day theme","\u0627\u0644\u062b\u064a\u0645 \u0627\u0644\u0645\u062a\u062d\u0631\u0643 \u0646\u0647\u0627\u0631\u0627\u064b",
+        "Vehicle Customization","\u062a\u062e\u0635\u064a\u0635 \u0627\u0644\u0633\u064a\u0627\u0631\u0629",
+        "Small previews only. The real screens are in Premium.","\u0645\u0639\u0627\u064a\u0646\u0627\u062a \u0635\u063a\u064a\u0631\u0629 \u0641\u0642\u0637. \u0627\u0644\u0634\u0627\u0634\u0627\u062a \u0627\u0644\u062d\u0642\u064a\u0642\u064a\u0629 \u0641\u064a Premium.",
+        "FREE vs PREMIUM","\u0627\u0644\u0645\u062c\u0627\u0646\u064a \u0645\u0642\u0627\u0628\u0644 PREMIUM",
+        "Four static themes (Electric Night, Pearl Day, Carbon Sport, Emerald)","\u0623\u0631\u0628\u0639\u0629 \u062b\u064a\u0645\u0627\u062a \u062b\u0627\u0628\u062a\u0629 (Electric Night \u0648Pearl Day \u0648Carbon Sport \u0648Emerald)",
+        "Phone GPS over Wi-Fi, OBD, music, radio, shortcuts, backup","GPS \u0627\u0644\u0647\u0627\u062a\u0641 \u0639\u0628\u0631 \u0627\u0644\u0648\u0627\u064a \u0641\u0627\u064a \u0648OBD \u0648\u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649 \u0648\u0627\u0644\u0631\u0627\u062f\u064a\u0648 \u0648\u0627\u0644\u0627\u062e\u062a\u0635\u0627\u0631\u0627\u062a \u0648\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a",
+        "Animated theme: moving car and gauges, day and night scenes","\u062b\u064a\u0645 \u0645\u062a\u062d\u0631\u0643: \u0633\u064a\u0627\u0631\u0629 \u0648\u0639\u062f\u0627\u062f\u0627\u062a \u0645\u062a\u062d\u0631\u0643\u0629 \u0648\u0645\u0634\u0627\u0647\u062f \u0646\u0647\u0627\u0631 \u0648\u0644\u064a\u0644",
+        "Round offline map in the gauge (Mapsforge map files)","\u062e\u0631\u064a\u0637\u0629 \u062f\u0627\u0626\u0631\u064a\u0629 \u0628\u062f\u0648\u0646 \u0625\u0646\u062a\u0631\u0646\u062a \u062f\u0627\u062e\u0644 \u0627\u0644\u0639\u062f\u0627\u062f (\u0645\u0644\u0641\u0627\u062a \u062e\u0631\u0627\u0626\u0637 Mapsforge)",
+        "Vehicle Customization: manufacturer, logo and vehicle image","\u062a\u062e\u0635\u064a\u0635 \u0627\u0644\u0633\u064a\u0627\u0631\u0629: \u0627\u0644\u0634\u0631\u0643\u0629 \u0627\u0644\u0645\u0635\u0646\u0639\u0629 \u0648\u0627\u0644\u0634\u0639\u0627\u0631 \u0648\u0635\u0648\u0631\u0629 \u0627\u0644\u0633\u064a\u0627\u0631\u0629",
+        "Premium only","Premium \u0641\u0642\u0637",
+        "Free + Premium","\u0645\u062c\u0627\u0646\u064a + Premium",
+        "BUY","\u0627\u0644\u0634\u0631\u0627\u0621",
+        "Scan this code with your phone camera, or type this address on your phone:","\u0627\u0645\u0633\u062d \u0627\u0644\u0643\u0648\u062f \u0628\u0643\u0627\u0645\u064a\u0631\u0627 \u0647\u0627\u062a\u0641\u0643\u060c \u0623\u0648 \u0627\u0643\u062a\u0628 \u0647\u0630\u0627 \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0641\u064a \u0647\u0627\u062a\u0641\u0643:",
+        "One-time $4.99 on Gumroad. You get a license key and the Premium app download.","4.99 \u062f\u0648\u0644\u0627\u0631 \u0645\u0631\u0629 \u0648\u0627\u062d\u062f\u0629 \u0639\u0644\u0649 Gumroad. \u0647\u062a\u0627\u062e\u062f \u0645\u0641\u062a\u0627\u062d \u062a\u0631\u062e\u064a\u0635 \u0648\u062a\u062d\u0645\u064a\u0644 \u062a\u0637\u0628\u064a\u0642 Premium.",
+        "INSTALL AND ACTIVATE","\u0627\u0644\u062a\u062b\u0628\u064a\u062a \u0648\u0627\u0644\u062a\u0641\u0639\u064a\u0644",
+        "1. Buy Premium on Gumroad with the code or address above.","1. \u0627\u0634\u062a\u0631\u0650 Premium \u0645\u0646 Gumroad \u0628\u0627\u0644\u0643\u0648\u062f \u0623\u0648 \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0623\u0639\u0644\u0627\u0647.",
+        "2. In this app open Settings, System, Back up settings. Copy ZomaOS-settings.txt to a USB drive.","2. \u0645\u0646 \u0647\u0630\u0627 \u0627\u0644\u062a\u0637\u0628\u064a\u0642: \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u062b\u0645 \u0627\u0644\u0646\u0638\u0627\u0645 \u062b\u0645 \u0646\u0633\u062e \u0627\u062d\u062a\u064a\u0627\u0637\u064a \u0644\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a. \u0627\u0646\u0633\u062e ZomaOS-settings.txt \u0639\u0644\u0649 \u0641\u0644\u0627\u0634\u0629 USB.",
+        "3. Uninstall ZomaOS Free, then install the Premium app you downloaded.","3. \u0627\u062d\u0630\u0641 ZomaOS \u0627\u0644\u0645\u062c\u0627\u0646\u064a\u060c \u062b\u0645 \u062b\u0628\u0651\u062a \u062a\u0637\u0628\u064a\u0642 Premium \u0627\u0644\u0644\u064a \u0646\u0632\u0651\u0644\u062a\u0647.",
+        "4. Open Premium and connect the unit to your phone hotspot. Enter your license key (Gumroad or Gift License) in the activation box and press Activate.","4. \u0627\u0641\u062a\u062d Premium \u0648\u0648\u0635\u0651\u0644 \u0627\u0644\u0648\u062d\u062f\u0629 \u0628\u0647\u0648\u062a \u0633\u0628\u0648\u062a \u0647\u0627\u062a\u0641\u0643. \u0627\u0643\u062a\u0628 \u0645\u0641\u062a\u0627\u062d \u0627\u0644\u062a\u0631\u062e\u064a\u0635 (Gumroad \u0623\u0648 Gift License) \u0641\u064a \u062e\u0627\u0646\u0629 \u0627\u0644\u062a\u0641\u0639\u064a\u0644 \u0648\u0627\u0636\u063a\u0637 \u062a\u0641\u0639\u064a\u0644.",
+        "5. Settings, System, Restore settings, to bring your settings back.","5. \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u062b\u0645 \u0627\u0644\u0646\u0638\u0627\u0645 \u062b\u0645 \u0627\u0633\u062a\u0639\u0627\u062f\u0629 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a\u060c \u0644\u0631\u062c\u0648\u0639 \u0625\u0639\u062f\u0627\u062f\u0627\u062a\u0643.",
+        "WARNING","\u062a\u062d\u0630\u064a\u0631",
+        "Upgrading currently needs you to uninstall the Free Edition first. Free and Premium are signed with different certificates, so Android will not install one over the other. Uninstalling removes your Free settings, so back them up first (step 2).","\u0627\u0644\u062a\u0631\u0642\u064a\u0629 \u062d\u0627\u0644\u064a\u0627\u064b \u062a\u062a\u0637\u0644\u0628 \u062d\u0630\u0641 \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0645\u062c\u0627\u0646\u064a\u0629 \u0623\u0648\u0644\u0627\u064b. \u0627\u0644\u0645\u062c\u0627\u0646\u064a \u0648Premium \u0645\u0648\u0642\u0651\u0639\u0627\u0646 \u0628\u0634\u0647\u0627\u062f\u062a\u064a\u0646 \u0645\u062e\u062a\u0644\u0641\u062a\u064a\u0646\u060c \u0641\u0623\u0646\u062f\u0631\u0648\u064a\u062f \u0644\u0627 \u064a\u0633\u0645\u062d \u0628\u062a\u062b\u0628\u064a\u062a \u0623\u062d\u062f\u0647\u0645\u0627 \u0641\u0648\u0642 \u0627\u0644\u0622\u062e\u0631. \u0627\u0644\u062d\u0630\u0641 \u064a\u0645\u0633\u062d \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0645\u062c\u0627\u0646\u064a\u060c \u0641\u0627\u0639\u0645\u0644 \u0646\u0633\u062e\u0629 \u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629 \u0623\u0648\u0644\u0627\u064b (\u0627\u0644\u062e\u0637\u0648\u0629 2).",
         "App unavailable. Restore shortcut in long press.","\u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u063a\u064a\u0631 \u0645\u062a\u0627\u062d. \u0627\u0633\u062a\u0639\u062f \u0627\u0644\u0627\u062e\u062a\u0635\u0627\u0631 \u0628\u0627\u0644\u0636\u063a\u0637 \u0627\u0644\u0645\u0637\u0648\u0644.",
         "Cancel","\u0625\u0644\u063a\u0627\u0621",
         "OK","\u0645\u0648\u0627\u0641\u0642",

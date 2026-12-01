@@ -1411,7 +1411,7 @@ public class MainActivity extends Activity {
     // Phone GPS: GpsService reads NMEA from the phone companion (Bluetooth SPP or Wi-Fi TCP) and publishes a system test provider.
     android.content.SharedPreferences gpsPrefs(){return getSharedPreferences("zoma_gps",MODE_PRIVATE);}
     void gpsStart(){try{startService(new Intent(this,GpsService.class));}catch(Exception ignored){}}
-    void gpsInit(){infoChips=getPreferences(MODE_PRIVATE).getBoolean("infoChips",true);prayerOn=getPreferences(MODE_PRIVATE).getBoolean("prayerOn",false);if(!gpsPrefs().getString("mode","off").equals("off"))gpsStart();ui.postDelayed(new Runnable(){long seenFix=0;public void run(){long fx=GpsService.fixAt;if(!running&&!simulated&&GpsService.fresh()&&fx!=seenFix){seenFix=fx;setSample(gpsKmhShown(),-1,-1,-1,-1);}ui.postDelayed(this,250);}},3000);}
+    void gpsInit(){infoChips=getPreferences(MODE_PRIVATE).getBoolean("infoChips",true);prayerOn=getPreferences(MODE_PRIVATE).getBoolean("prayerOn",false);if(!gpsPrefs().getString("mode","off").equals("off"))gpsStart();ui.postDelayed(new Runnable(){long seenFix=0;public void run(){long fx=GpsService.fixAt;if(!running&&!simulated&&GpsService.fresh()&&fx!=seenFix){seenFix=fx;setSample(gpsKmhShown(),-1,-1,-1,-1);}else if(!running&&!simulated&&speed>=0&&lastSample>0&&System.currentTimeMillis()-lastSample>6000L){speed=-1;rpm=-1;dashboard.invalidate();}ui.postDelayed(this,250);}},3000);}
     // Speed shown from GPS: below ~2 km/h is receiver jitter at a stop, so show 0 at once.
     // Map opacity: 0..255 (204 = 80%). Change this one number to tune.
     static final int MAP_ALPHA=204;

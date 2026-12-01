@@ -13,5 +13,6 @@
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
         </activity>
         <service android:name=".MainActivity$GpsService" android:exported="false" />
+        <receiver android:name=".MainActivity$ZomaMediaButtonReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.MEDIA_BUTTON"/></intent-filter></receiver>
     </application>
 </manifest>

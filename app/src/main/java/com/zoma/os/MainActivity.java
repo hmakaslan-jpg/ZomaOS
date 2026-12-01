@@ -196,6 +196,7 @@ public class MainActivity extends Activity {
             // Swappable artwork: assets/master_emerald.jpg (800x480). Kept out of res/ so the release workflow's resource pruning cannot remove it.
             try{java.io.InputStream in=getAssets().open("master_emerald.jpg");masterArtwork=BitmapFactory.decodeStream(in);in.close();}catch(Throwable e){masterArtwork=null;}
             recycleN14(emCar);emCar=null;try{java.io.InputStream in2=getAssets().open("zomaos_car_sedan.png");emCar=BitmapFactory.decodeStream(in2);in2.close();}catch(Throwable e){emCar=null;}
+            if(emCar!=null){try{Bitmap big=Bitmap.createScaledBitmap(emCar,314,157,true);if(big!=emCar){emCar.recycle();emCar=big;}}catch(Throwable ignored){}}
             return;
         }
         int masterId=appearance==2?R.drawable.master_carbon:appearance==1?R.drawable.master_pearl:R.drawable.master_electric;
@@ -2435,7 +2436,7 @@ public class MainActivity extends Activity {
             fill(Color.BLACK);c.drawRect(0,0,800,480,p);
             if(masterArtwork!=null&&!masterArtwork.isRecycled())c.drawBitmap(masterArtwork,null,new RectF(0,0,800,480),p);
             // Car sprite slot: 296x148 at x306,y157 (assets/zomaos_car_sedan.png)
-            if(emCar!=null&&!emCar.isRecycled()){p.reset();p.setAntiAlias(true);p.setFilterBitmap(true);c.drawBitmap(emCar,306,157,p);}
+            if(emCar!=null&&!emCar.isRecycled()){p.reset();p.setAntiAlias(true);p.setFilterBitmap(true);c.drawBitmap(emCar,284,148,p);}
             // Left sidebar
             p.reset();p.setAntiAlias(true);p.setStyle(Paint.Style.FILL);p.setColor(Color.argb(150,4,14,12));
             c.drawRoundRect(new RectF(6,62,100,356),12,12,p);
@@ -2446,14 +2447,14 @@ public class MainActivity extends Activity {
             for(int i=0;i<5;i++){emIcon(i,53,sy[i]-6,i==0?accent:col("#CFEFE5"));centerText(tr(sl[i]),53,sy[i]+24,9,muted,false);}
             // Top bar: badge, Wi-Fi/BT links
             fill(Color.argb(140,4,14,12));c.drawRoundRect(new RectF(410,5,791,32),8,8,p);
-            text("Wi-Fi",542,23,12,muted,false);
-            text("BT",595,23,12,muted,false);
+            text("Wi-Fi",538,24,14,col("#DDF5EC"),true);
+            text("BT",593,24,14,col("#DDF5EC"),true);
             fill(accent);c.drawRoundRect(new RectF(650,9,784,28),9,9,p);
             centerText("ZomaOS",717,23,13,col("#03150F"),true);
             // Clock and date
             Calendar now=Calendar.getInstance();
             text(clockText(),116,98,54,fg,true);
-            text(new SimpleDateFormat("EEE, d MMM",Locale.ENGLISH).format(now.getTime()),120,126,15,muted,false);
+            text(new SimpleDateFormat("EEE, d MMM",Locale.ENGLISH).format(now.getTime()),120,128,18,col("#CFEFE5"),true);
             if(simulated){fill(col("#FFB040"));c.drawRoundRect(new RectF(120,134,196,154),6,6,p);centerText("DEMO",158,149,12,Color.BLACK,true);}
             // Two gauges. Speed from the phone GPS (or Demo Mode); RPM only from a real source. Empty and dimmed otherwise.
             int emSpeed=speed>=0?speed:(GpsService.fresh()?gpsKmhShown():-1); // OBD or Demo first, else phone GPS (same rule as the other themes)
@@ -2822,7 +2823,7 @@ public class MainActivity extends Activity {
                     return true;
                 }
                 boolean onSeek;
-                onSeek=y>=341&&y<=355&&x>=(appearance==1?203:186)&&x<=(appearance==1?510:518);
+                onSeek=appearance==3?(y>=336&&y<=359&&x>=160&&x<=536):(y>=341&&y<=355&&x>=(appearance==1?203:186)&&x<=(appearance==1?510:518));
                 if(onSeek&&localPlayer!=null){draggingSeek=true;seekMusic(x);return true;}
                 return true;
             }

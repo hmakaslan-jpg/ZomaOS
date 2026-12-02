@@ -30,6 +30,7 @@ A lightweight, themeable home-screen launcher for older Android head units, buil
 ## Features
 
 - **Three themes:** Carbon (red), Electric (blue), Day (silver)
+- **Animated night themes (V17 Premium, optional activation):** live animated themes, locked until you activate Premium
 - **Analog clock** (12 or 24 hour) and a bigger, bolder date
 - **USB music:** browse folders, play, and resume where you stopped. The unit's steering/panel keys skip USB and local tracks
 - **Radio button** opens the head unit's factory radio. After you open it, the music bar shows FM Radio (radio icon, "Factory radio", last source; tap to open)
@@ -107,7 +108,6 @@ If ZomaOS crashes, or HOME stops working:
 
 - Scaled layout for other resolutions (1024 x 600 first)
 - Compatibility reports from other Geely models
-- An animated premium night theme (not announced, no price yet)
 
 ## Support the project
 

@@ -12,13 +12,25 @@ A lightweight, themeable home-screen launcher for older Android head units, buil
 <!-- DEMO VIDEO: add a YouTube link or a GIF of the animated night theme + live gauges here -->
 **Demo video:** _coming soon_
 
+## Download
+
+| Edition | Link |
+|---|---|
+| **ZomaOS V17 - New Freemium Edition (Recommended for New Users)** | [Release v17.0](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/v17.0) |
+| **ZomaOS V15.9.1 - Legacy Free Edition** | [Release V15.9.1](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V15.9.1) |
+
+**V17** starts as a free edition with **four free static themes**, radio, music and the apps list. **Premium activation is optional** and unlocks the animated themes, vehicle customization, phone GPS and the map in the gauge.
+
+> **Warning for V15.9.1 users:** V17 is signed with a different key, so it cannot update V15.9.1. To upgrade you must **uninstall the old version first**, and your saved settings may be erased.
+
 ## Status
 
-**Free version, V15.9.1.** Tested by the author on **one** original Geely X7 2019 head unit: 800 x 480 screen, Android 4.x firmware. Other cars, screens, Android versions and firmware builds are **untested**. Do not assume it works on your unit; see [Compatibility](#compatibility) and help us find out.
+**V17 (freemium) and V15.9.1 (legacy free).** Tested by the author on **one** original Geely X7 2019 head unit with Android 4.x firmware. Other cars, screens, Android versions and firmware builds are **untested**. Do not assume it works on your unit; see [Compatibility](#compatibility) and help us find out. The feature list below describes V15.9.1.
 
 ## Features
 
 - **Three themes:** Carbon (red), Electric (blue), Day (silver)
+- **Animated night themes (V17 Premium, optional activation):** live animated themes, locked until you activate Premium
 - **Analog clock** (12 or 24 hour) and a bigger, bolder date
 - **USB music:** browse folders, play, and resume where you stopped. The unit's steering/panel keys skip USB and local tracks
 - **Radio button** opens the head unit's factory radio. After you open it, the music bar shows FM Radio (radio icon, "Factory radio", last source; tap to open)
@@ -56,8 +68,8 @@ Got a different unit? Open a [compatibility report](../../issues/new?template=co
 
 **Steps (as done on the tested unit)**
 
-1. Download `ZomaOs.V15.9.1.Release.apk` from the [latest release](../../releases/latest). Only download from this repository, not from mirrors.
-2. Check the file: `sha256sum ZomaOs.V15.9.1.Release.apk` (Windows: `certutil -hashfile ZomaOs.V15.9.1.Release.apk SHA256`) and compare with the SHA-256 listed in the release notes.
+1. Download the APK from the release you chose: `ZomaOS-Premium-17.apk` from [V17 (v17.0)](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/v17.0), or `ZomaOs.V15.9.1.Release.apk` from [V15.9.1](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V15.9.1). Only download from this repository, not from mirrors.
+2. Check the file: `sha256sum <file name>` (Windows: `certutil -hashfile <file name> SHA256`) and compare with the SHA-256 listed in the release notes (for V17, also in `SHA256SUMS.txt` on the release).
 3. Format a USB flash drive as **FAT32** and copy the APK onto it.
 4. On the head unit, set the date to **1 January 2000**.
 5. Open the screen that shows the **barcode**.
@@ -96,11 +108,10 @@ If ZomaOS crashes, or HOME stops working:
 
 - Scaled layout for other resolutions (1024 x 600 first)
 - Compatibility reports from other Geely models
-- An animated premium night theme (not announced, no price yet)
 
 ## Support the project
 
-ZomaOS is free. If it helps you, a small donation keeps it going: **[ko-fi.com/zomaos](https://ko-fi.com/zomaos)**. Thank you.
+The V15.9.1 edition and the free edition of V17 cost nothing. If it helps you, a small donation keeps it going: **[ko-fi.com/zomaos](https://ko-fi.com/zomaos)**. Thank you.
 
 ## Languages
 

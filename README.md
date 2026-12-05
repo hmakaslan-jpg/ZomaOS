@@ -21,6 +21,8 @@ A lightweight, themeable home-screen launcher for older Android head units, buil
 
 **V17** starts as a free edition with **four free static themes**, radio, music and the apps list. **Premium activation is optional** and unlocks the animated themes, vehicle customization, phone GPS and the map in the gauge.
 
+**Premium:** [ZomaOS Premium on Gumroad](https://makaslan.gumroad.com/l/pnqjkf). Founders offer: $4.99 for the first 30 buyers, then $8.99. The free edition keeps working without Premium.
+
 > **Warning for V15.9.1 users:** V17 is signed with a different key, so it cannot update V15.9.1. To upgrade you must **uninstall the old version first**, and your saved settings may be erased.
 
 ## Status

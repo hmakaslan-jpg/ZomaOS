@@ -26,4 +26,8 @@
 5. Откройте USB-накопитель, выберите APK и установите его.
 6. Проверьте работу лаунчера, кнопок и тем. Если установка блокируется, не обходите предупреждения безопасности; сообщите версию прошивки.
 
+**Phone mirror goes black on ColorOS:** on the Oppo phone used for testing, the car screen went black for as long as a notification banner was up. Switching off **Settings > Security & privacy > Screen sharing protection** on the phone stopped it; restart the mirror afterwards. This is a ColorOS behaviour seen on that one phone, not a ZomaOS setting.
+
+**المرآة تسودّ على ColorOS:** على هاتف Oppo الذي جُرّب عليه، كانت شاشة السيارة تسودّ بمدة ظهور الإشعار. الحل: أوقف **الإعدادات > الأمان والخصوصية > حماية مشاركة الشاشة** على الهاتف، وبعدها أعد تشغيل المرآة. هذا سلوك ColorOS على هذا الهاتف تحديدًا، وليس إعدادًا في ZomaOS.
+
 **Before public release:** use a properly release-signed APK, publish checksums and clear version information, and test the download link. Do not distribute a debug APK as the official public release.

@@ -19,7 +19,7 @@ A lightweight, themeable home-screen launcher for older Android head units, buil
 | **ZomaOS V17.5 - New Premium Edition (Recommended for New Users)** | [Release V17.5](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V17.5) |
 | **ZomaOS V15.9.1 - Legacy Free Edition** | [Release V15.9.1](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V15.9.1) |
 
-**V17** starts as a free edition with **four free static themes**, radio, music and the apps list. **Premium activation is optional** and unlocks the animated themes, vehicle customization, phone GPS and the map in the gauge.
+**V17** starts as a free edition with **five free themes**: the four static ones plus **Minimal** (its map card is Premium), radio, music and the apps list. **Premium activation is optional** and unlocks the animated themes, vehicle customization, phone GPS and the map in the gauge.
 
 **Premium:** [ZomaOS Premium on Gumroad](https://makaslan.gumroad.com/l/pnqjkf). Founders offer: $4.99 for the first 30 buyers, then $8.99. The free edition keeps working without Premium.
 

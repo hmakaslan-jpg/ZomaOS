@@ -16,7 +16,7 @@ A lightweight, themeable home-screen launcher for older Android head units, buil
 
 | Edition | Link |
 |---|---|
-| **ZomaOS V17.1 - New Premium Edition (Recommended for New Users)** | [Release V17.1](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V17.1) |
+| **ZomaOS V17.5 - New Premium Edition (Recommended for New Users)** | [Release V17.5](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V17.5) |
 | **ZomaOS V15.9.1 - Legacy Free Edition** | [Release V15.9.1](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V15.9.1) |
 
 **V17** starts as a free edition with **four free static themes**, radio, music and the apps list. **Premium activation is optional** and unlocks the animated themes, vehicle customization, phone GPS and the map in the gauge.
@@ -70,7 +70,7 @@ Got a different unit? Open a [compatibility report](../../issues/new?template=co
 
 **Steps (as done on the tested unit)**
 
-1. Download the APK from the release you chose: `ZomaOS-Premium-17.apk` from [V17.1](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V17.1), or `ZomaOs.V15.9.1.Release.apk` from [V15.9.1](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V15.9.1). Only download from this repository, not from mirrors.
+1. Download the APK from the release you chose: `ZomaOS-Premium-17.apk` from [V17.5](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V17.5), or `ZomaOs.V15.9.1.Release.apk` from [V15.9.1](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V15.9.1). Only download from this repository, not from mirrors.
 2. Check the file: `sha256sum <file name>` (Windows: `certutil -hashfile <file name> SHA256`) and compare with the SHA-256 listed in the release notes (for V17, also in `SHA256SUMS.txt` on the release).
 3. Format a USB flash drive as **FAT32** and copy the APK onto it.
 4. On the head unit, set the date to **1 January 2000**.

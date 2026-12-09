@@ -4,11 +4,19 @@ A lightweight, themeable home-screen launcher for older Android head units, buil
 
 > Independent enthusiast project. Not affiliated with or endorsed by Geely, Google, or any vehicle manufacturer. "Geely" and "Emgrand" are trademarks of their owners and appear here only to describe compatibility.
 
-| Electric | Pearl Day | Carbon Sport | Emerald |
-|---|---|---|---|
-| ![Electric theme](docs/screenshots/theme-electric.jpg) | ![Pearl Day theme](docs/screenshots/theme-pearl-day.jpg) | ![Carbon Sport theme](docs/screenshots/theme-carbon-sport.jpg) | ![Emerald theme](docs/screenshots/theme-emerald.jpg) |
+| Electric | Pearl Day | Carbon Sport |
+|---|---|---|
+| ![Electric theme](docs/screenshots/theme-electric.jpg) | ![Pearl Day theme](docs/screenshots/theme-pearl-day.jpg) | ![Carbon Sport theme](docs/screenshots/theme-carbon-sport.jpg) |
 
-_Captured in an Android 7.0 emulator at 800x480. The tested unit is the Geely X7 head unit described below._
+| Emerald | Road (animated) | Electric (animated) - night |
+|---|---|---|
+| ![Emerald theme](docs/screenshots/theme-emerald.jpg) | ![Road animated theme](docs/screenshots/theme-road-animated.jpg) | ![Electric animated theme at night](docs/screenshots/theme-electric-animated-night.jpg) |
+
+| Electric (animated) - day | Minimal - night | Minimal - day |
+|---|---|---|
+| ![Electric animated theme in daylight](docs/screenshots/theme-electric-animated-day.jpg) | ![Minimal theme at night](docs/screenshots/theme-minimal-night.jpg) | ![Minimal theme in daylight](docs/screenshots/theme-minimal-day.jpg) |
+
+_Real photos of the developer's own Geely X7 head unit (Android 4.1, 800x480) in the car._
 
 <!-- DEMO VIDEO: add a YouTube link or a GIF of the animated night theme + live gauges here -->
 **Demo video:** _coming soon_

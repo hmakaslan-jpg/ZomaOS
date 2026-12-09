@@ -18,8 +18,11 @@ A lightweight, themeable home-screen launcher for older Android head units, buil
 
 _Real photos of the developer's own Geely X7 head unit (Android 4.1, 800x480) in the car._
 
-<!-- DEMO VIDEO: add a YouTube link or a GIF of the animated night theme + live gauges here -->
-**Demo video:** _coming soon_
+[![Watch the demo video](docs/screenshots/demo-poster.jpg)](https://github.com/hmakaslan-jpg/ZomaOS/raw/main/docs/demo/zomaos-demo.mp4)
+
+**Demo video:** [watch it in the browser (56 s, MP4)](https://github.com/hmakaslan-jpg/ZomaOS/raw/main/docs/demo/zomaos-demo.mp4)
+
+_Real recording from the developer's Geely X7 head unit (Android 4.1, 800x480), unedited._
 
 ## Download
 

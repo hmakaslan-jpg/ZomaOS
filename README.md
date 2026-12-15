@@ -8,13 +8,13 @@ A lightweight, themeable home-screen launcher for older Android head units, buil
 |---|---|---|
 | ![Electric theme](docs/screenshots/theme-electric.jpg) | ![Pearl Day theme](docs/screenshots/theme-pearl-day.jpg) | ![Carbon Sport theme](docs/screenshots/theme-carbon-sport.jpg) |
 
-| Emerald | Road (animated) | Electric (animated) - night |
+| Emerald | Electric (animated) - night | Electric (animated) - day |
 |---|---|---|
-| ![Emerald theme](docs/screenshots/theme-emerald.jpg) | ![Road animated theme](docs/screenshots/theme-road-animated.jpg) | ![Electric animated theme at night](docs/screenshots/theme-electric-animated-night.jpg) |
+| ![Emerald theme](docs/screenshots/theme-emerald.jpg) | ![Electric animated theme at night](docs/screenshots/theme-electric-animated-night.jpg) | ![Electric animated theme in daylight](docs/screenshots/theme-electric-animated-day.jpg) |
 
-| Electric (animated) - day | Minimal - night | Minimal - day |
-|---|---|---|
-| ![Electric animated theme in daylight](docs/screenshots/theme-electric-animated-day.jpg) | ![Minimal theme at night](docs/screenshots/theme-minimal-night.jpg) | ![Minimal theme in daylight](docs/screenshots/theme-minimal-day.jpg) |
+| Minimal - night | Minimal - day |
+|---|---|
+| ![Minimal theme at night](docs/screenshots/theme-minimal-night.jpg) | ![Minimal theme in daylight](docs/screenshots/theme-minimal-day.jpg) |
 
 _Real photos of the developer's own Geely X7 head unit (Android 4.1, 800x480) in the car._
 

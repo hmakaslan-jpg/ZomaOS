@@ -1,6 +1,6 @@
 # ZomaOS
 
-ZomaOS is a launcher app for Android car head units, not firmware. It works on any Android head unit running Android 4.1 or newer.
+ZomaOS is a launcher app for Android car head units, not firmware. It works on any Android head unit running Android 4.1 or newer. Tested on Android 4.1 and Android 13.
 
 > Independent enthusiast project. Not affiliated with or endorsed by Geely, Google, or any vehicle manufacturer. "Geely" and "Emgrand" are trademarks of their owners and appear here only to describe compatibility.
 
@@ -39,7 +39,7 @@ _Real recording from the developer's Geely X7 head unit (Android 4.1, 800x480), 
 
 ## Status
 
-**18.0 (freemium) and V15.9.1 (legacy free).** Tested by the author on **one** original Geely X7 2019 head unit with Android 4.x firmware. Other cars, other screen sizes, Android versions and firmware builds are **untested**. Do not assume it works on your unit; see [Compatibility](#compatibility) and help us find out. The feature list below describes V15.9.1.
+**18.0 (freemium) and V15.9.1 (legacy free).** Tested by the author on **one** original Geely X7 2019 head unit with Android 4.x firmware. Other cars, other screen sizes and firmware builds are **untested**. Do not assume it works on your unit; see [Compatibility](#compatibility) and help us find out. The feature list below describes V15.9.1.
 
 ## Features
 
@@ -66,6 +66,7 @@ ZomaOS does **not** add native Android Auto to hardware that lacks it. It needs 
 |---|---|
 | Verified | Geely X7 2019, original head unit, 800 x 480, Android 4.x |
 | Minimum Android | 4.1 (API 16) |
+| Android versions | Tested on Android 4.1 and Android 13 |
 | Tested screens | 800 x 480 and 1024 x 600 |
 | Other screens | Untested |
 | Other Geely models | Untested. Reports welcome |

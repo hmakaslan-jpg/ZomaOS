@@ -31,9 +31,13 @@ _Real recording from the developer's Geely X7 head unit (Android 4.1, 800x480), 
 | **ZomaOS 18.0 - Latest Version, free with optional Premium (Recommended for New Users)** | [Latest release](https://github.com/hmakaslan-jpg/ZomaOS/releases/latest) |
 | **ZomaOS V15.9.1 - Legacy Free Edition** | [Release V15.9.1](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V15.9.1) |
 
-**18.0** starts as a free edition with **six free themes**: the four static ones plus **Minimal** and **Minimal 2** (their map cards are Premium), radio, music and the apps list. **Premium activation is optional** and unlocks the animated themes, vehicle customization, phone GPS and the map in the gauge.
+### Premium (optional)
 
-**Premium:** [ZomaOS Premium on Gumroad](https://makaslan.gumroad.com/l/pnqjkf/FOUNDER). Founders offer: $4.99 for the first 30 buyers, then $8.99 (+ tax where applicable). The free edition keeps working without Premium.
+The free edition keeps working without Premium. **Premium activation is optional** and unlocks the animated themes, vehicle customization, phone GPS and the map in the gauge.
+
+**Premium:** [ZomaOS Premium on Gumroad](https://makaslan.gumroad.com/l/pnqjkf/FOUNDER). Founders offer: $4.99 for the first 30 buyers, then $8.99 (+ tax where applicable).
+
+**18.0** starts as a free edition with **six free themes**: the four static ones plus **Minimal** and **Minimal 2** (their map cards are Premium), radio, music and the apps list.
 
 > **Warning for V15.9.1 users:** 18.0 is signed with a different key, so it cannot update V15.9.1. To upgrade you must **uninstall the old version first**, and your saved settings may be erased.
 

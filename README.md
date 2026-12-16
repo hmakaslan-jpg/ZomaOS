@@ -39,7 +39,7 @@ _Real recording from the developer's Geely X7 head unit (Android 4.1, 800x480), 
 
 ## Status
 
-**18.0 (freemium) and V15.9.1 (legacy free).** Tested by the author on **one** original Geely X7 2019 head unit with Android 4.x firmware. Other cars, other screen sizes and firmware builds are **untested**. Do not assume it works on your unit; see [Compatibility](#compatibility) and help us find out. The feature list below describes V15.9.1.
+**18.0 (freemium) and V15.9.1 (legacy free).** Tested by the author on his original Geely X7 2019 head unit and on an Android 13 head unit. Other cars, other screen sizes and firmware builds are **untested**. Do not assume it works on your unit; see [Compatibility](#compatibility) and help us find out. The feature list below describes V15.9.1.
 
 ## Features
 

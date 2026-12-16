@@ -1,6 +1,6 @@
 # ZomaOS
 
-A lightweight, themeable home-screen launcher for older Android head units, built and tested on the **2019 Geely X7 (Emgrand X7)**.
+ZomaOS is a launcher app for Android car head units, not firmware. It works on any Android head unit from Android 4.1 up, at any screen size.
 
 > Independent enthusiast project. Not affiliated with or endorsed by Geely, Google, or any vehicle manufacturer. "Geely" and "Emgrand" are trademarks of their owners and appear here only to describe compatibility.
 

@@ -117,6 +117,8 @@ OpenAuto is a separate project by its own author. ZomaOS is **not affiliated** w
 
 ZomaOS Companion sends the phone's coordinates to the head unit, but Android only shares them with other apps when mock locations are allowed. On units where Developer options are hidden, install **Activity Launcher**, open **Settings -> Developer options**, and tick **Allow mock locations**. Then close the navigation app completely and open it again.
 
+Tested on a 2019 Geely X7 head unit (Android 4.1) with Yandex Navigator and OsmAnd.
+
 This is not needed for the ZomaOS map card or the gauges: they read the phone's fix directly.
 
 ## Rollback

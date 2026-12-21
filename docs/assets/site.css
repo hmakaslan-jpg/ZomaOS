@@ -128,3 +128,14 @@ footer p{margin:.8rem 0 0;max-width:70ch}
 .hero-shot{margin:1.6rem 0 0}
 .hero-shot img{width:100%;border:1px solid var(--line);box-shadow:0 10px 34px rgba(0,0,0,.5)}
 .hero-shot figcaption{color:var(--mut);font-size:.82rem;margin-top:.5rem}
+
+/* click-to-play demo video */
+.video{margin:1rem 0}
+.play-wrap{display:block;position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000}
+.play-wrap img{width:100%;display:block}
+.play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:76px;
+  border-radius:50%;background:rgba(11,15,20,.7);border:2px solid rgba(255,255,255,.9)}
+.play::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-28%,-50%);
+  border-style:solid;border-width:14px 0 14px 22px;border-color:transparent transparent transparent #fff}
+.frame16{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.frame16 iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}

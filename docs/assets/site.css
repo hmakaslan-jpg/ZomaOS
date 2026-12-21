@@ -110,3 +110,16 @@ footer .frow{max-width:980px;margin:0 auto}
 footer a{color:var(--mut);margin-inline-end:1rem;font-size:.9rem}
 footer a:hover{color:var(--acc)}
 footer p{margin:.8rem 0 0;max-width:70ch}
+
+/* before / after pairs */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+.ba figure{position:relative}
+.ba .tag{
+  position:absolute;top:.5rem;inset-inline-start:.5rem;z-index:2;
+  font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  padding:.2rem .5rem;border-radius:999px;background:rgba(11,15,20,.82);
+  color:#e9b949;border:1px solid rgba(233,185,73,.5);
+}
+.ba .tag.after{color:var(--acc);border-color:rgba(76,194,255,.55)}
+.ba img{border:1px solid var(--line)}
+@media (max-width:640px){.ba{grid-template-columns:1fr}}

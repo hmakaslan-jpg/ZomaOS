@@ -123,3 +123,8 @@ footer p{margin:.8rem 0 0;max-width:70ch}
 .ba .tag.after{color:var(--acc);border-color:rgba(76,194,255,.55)}
 .ba img{border:1px solid var(--line)}
 @media (max-width:640px){.ba{grid-template-columns:1fr}}
+
+/* hero photo on the home page */
+.hero-shot{margin:1.6rem 0 0}
+.hero-shot img{width:100%;border:1px solid var(--line);box-shadow:0 10px 34px rgba(0,0,0,.5)}
+.hero-shot figcaption{color:var(--mut);font-size:.82rem;margin-top:.5rem}

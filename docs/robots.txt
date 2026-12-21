@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hmakaslan-jpg.github.io/ZomaOS/sitemap.xml

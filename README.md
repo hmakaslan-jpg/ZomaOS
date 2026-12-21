@@ -4,6 +4,8 @@ ZomaOS is a launcher app for Android car head units, not firmware. It works on a
 
 > Independent enthusiast project. Not affiliated with or endorsed by Geely, Google, or any vehicle manufacturer. "Geely" and "Emgrand" are trademarks of their owners and appear here only to describe compatibility.
 
+**Website:** [hmakaslan-jpg.github.io/ZomaOS](https://hmakaslan-jpg.github.io/ZomaOS) — one page per head-unit family (AC8227L, 800x480, 1024x600, FYT UIS7862 / Topway TS10, Rockchip PX5 / PX6, ultrawide), plus the install guide, a compatibility table, the FAQ and real photos. In English, Arabic, Spanish, Portuguese and Russian.
+
 | Electric | Pearl Day | Carbon Sport |
 |---|---|---|
 | ![Electric theme](docs/screenshots/theme-electric.jpg) | ![Pearl Day theme](docs/screenshots/theme-pearl-day.jpg) | ![Carbon Sport theme](docs/screenshots/theme-carbon-sport.jpg) |

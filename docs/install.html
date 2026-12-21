@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install ZomaOS on an Android head unit</title>
+<meta name="description" content="How to install ZomaOS on an Android head unit from a USB stick: the tested steps, checksums, going back to the factory launcher, and the firmware quirks.">
+<link rel="canonical" href="https://hmakaslan-jpg.github.io/ZomaOS/install.html">
+<link rel="alternate" hreflang="en" href="https://hmakaslan-jpg.github.io/ZomaOS/install.html">
+<link rel="alternate" hreflang="ar" href="https://hmakaslan-jpg.github.io/ZomaOS/ar/install.html">
+<link rel="alternate" hreflang="es" href="https://hmakaslan-jpg.github.io/ZomaOS/es/install.html">
+<link rel="alternate" hreflang="pt" href="https://hmakaslan-jpg.github.io/ZomaOS/pt/install.html">
+<link rel="alternate" hreflang="ru" href="https://hmakaslan-jpg.github.io/ZomaOS/ru/install.html">
+<link rel="alternate" hreflang="x-default" href="https://hmakaslan-jpg.github.io/ZomaOS/install.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZomaOS">
+<meta property="og:title" content="Install ZomaOS on an Android head unit">
+<meta property="og:description" content="How to install ZomaOS on an Android head unit from a USB stick: the tested steps, checksums, going back to the factory launcher, and the firmware quirks.">
+<meta property="og:url" content="https://hmakaslan-jpg.github.io/ZomaOS/install.html">
+<meta property="og:image" content="https://hmakaslan-jpg.github.io/ZomaOS/screenshots/theme-electric.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">Z</span> ZomaOS</a>
+  <nav><a href="index.html">Home</a><a href="units.html">Head units</a><a href="install.html" class="on">Install</a><a href="compatibility.html">Compatibility</a><a href="faq.html">FAQ</a><a href="gallery.html">Gallery</a></nav>
+  <div class="langs"><a href="install.html" class="on">English</a><a href="ar/install.html">العربية</a><a href="es/install.html">Español</a><a href="pt/install.html">Português</a><a href="ru/install.html">Русский</a></div>
+</header>
+<main>
+<section class="hero small"><p class="kicker">Install</p><h1>Install ZomaOS on a head unit</h1><p class="lead">Installing takes about ten minutes on the tested unit: a USB stick, the unit&#x27;s hidden file manager, and no root. The route into the file manager differs between firmware, so the steps below are the ones confirmed on the Geely X7 2019 factory unit.</p></section><section><h2>Before you start</h2><ul class="plain"><li>Know your unit's Android version and screen resolution: Settings, About device.</li><li>Know how to get back to the factory launcher. ZomaOS stays an app and can always be uninstalled.</li><li>Install while parked. Do not set up the launcher while driving.</li><li>Do not root or flash anything for this. ZomaOS is a launcher, not firmware.</li><li>Download only from this repository, never from a mirror.</li></ul></section><section><h2>Steps, as done on the tested unit</h2><ol class="steps"><li>Download <code>ZomaOS-18.0-vc1050.apk</code> from the latest release. If you want the old free edition instead, take <code>ZomaOs.V15.9.1.Release.apk</code> from V15.9.1.</li><li>Check the file: <code>sha256sum &lt;file&gt;</code> on Linux, or <code>certutil -hashfile &lt;file&gt; SHA256</code> on Windows, and compare it with the SHA-256 shown next to the file on the release page.</li><li>Format a USB stick as FAT32 and copy the APK onto it.</li><li>On the head unit, set the date to 1 January 2000.</li><li>Open the unit's barcode screen.</li><li>Tap the barcode seven times to reveal the hidden file manager. This works on the tested firmware; yours may differ, or may not need it.</li><li>In the file manager, open the USB stick, select the APK and install it.</li><li>Press HOME and choose ZomaOS. Pick "Always" only after you have tested it.</li><li>Test the radio, USB music, Bluetooth and the steering-wheel buttons before you drive.</li><li>Set the date back to normal.</li></ol></section><section><h2>After it opens</h2><ul class="plain"><li>Pick a theme in Settings. Six are free.</li><li>Set the music source and the Android Auto app once in Settings, and the dock buttons will use them.</li><li>Back up the settings from Settings, so a reinstall does not cost you the setup.</li><li>If something does not work, note the Android version and the firmware or MCU version before you open an issue.</li></ul></section><section><h2>Back to the factory launcher</h2><ol class="steps"><li>Press HOME and choose the factory launcher when the unit asks.</li><li>Or open Settings, Apps, ZomaOS, Clear defaults, then press HOME and pick the factory launcher.</li><li>Or uninstall ZomaOS from Settings, Apps.</li></ol></section><section><h2>Notes that save time</h2><ul class="plain"><li>Upgrading from V15.9.1 to 18.0 needs an uninstall first: the two are signed with different keys, and saved settings may be lost.</li><li>If the unit refuses the APK, do not bypass the security warning. Send the firmware version in an issue instead.</li><li>Premium can also be activated with a file named <code>ZomaOS-activation.txt</code> placed in the root of the unit's own memory, not on the USB stick.</li><li>Mirroring with the Companion app on a ColorOS phone: if the car screen goes black while a notification is up, turn off Screen sharing protection on the phone and restart the mirror.</li><li>Android Auto is not included. The Android Auto button opens <a href="https://github.com/JanRi3D/OpenAuto/releases">OpenAuto</a>, which you install the same way.</li></ul></section><section class="box"><p>The latest release is 18.0: free, with the optional Premium upgrade inside the same APK.</p><p><a class="btn" href="https://github.com/hmakaslan-jpg/ZomaOS/releases/latest">Download 18.0</a></p></section>
+</main>
+<footer>
+  <div class="frow">
+    <div>
+      <a href="https://github.com/hmakaslan-jpg/ZomaOS/releases/latest">Download 18.0</a>
+      <a href="https://github.com/hmakaslan-jpg/ZomaOS">GitHub repository</a>
+      <a href="https://github.com/hmakaslan-jpg/ZomaOS/releases">All releases</a>
+      <a href="https://t.me/zomaos">Telegram</a>
+      <a href="https://www.youtube.com/@ZomaOS-Official">YouTube</a>
+    </div>
+    <p class="muted small">Independent enthusiast project. Not affiliated with or endorsed by Geely, Google, or any vehicle manufacturer. &quot;Geely&quot; and &quot;Emgrand&quot; are trademarks of their owners and appear here only to describe compatibility.</p>
+    <p class="muted small">Built by one person in Egypt. Code MIT; artwork under its own licence. &middot; Page updated 2026-12-21</p>
+  </div>
+</footer>
+</body>
+</html>

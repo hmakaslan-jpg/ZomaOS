@@ -111,6 +111,14 @@ ZomaOS does not include Android Auto. The ZomaOS **Android Auto** button opens a
 
 OpenAuto is a separate project by its own author. ZomaOS is **not affiliated** with it, and does not host or modify it. Please read its page for its terms and for support. It is also not the Raspberry Pi project of the same name by f1x.
 
+## Troubleshooting
+
+### A navigation app says it cannot determine the location
+
+ZomaOS Companion sends the phone's coordinates to the head unit, but Android only shares them with other apps when mock locations are allowed. On units where Developer options are hidden, install **Activity Launcher**, open **Settings -> Developer options**, and tick **Allow mock locations**. Then close the navigation app completely and open it again.
+
+This is not needed for the ZomaOS map card or the gauges: they read the phone's fix directly.
+
 ## Rollback
 
 If ZomaOS crashes, or HOME stops working:

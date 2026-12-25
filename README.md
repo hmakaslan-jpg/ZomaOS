@@ -87,7 +87,7 @@ Got a different unit? Open a [compatibility report](../../issues/new?template=co
 
 **Steps (as done on the tested unit)**
 
-1. Download the APK from the release you chose: `ZomaOS-18.0-vc1050.apk` from [the latest release](https://github.com/hmakaslan-jpg/ZomaOS/releases/latest), or `ZomaOs.V15.9.1.Release.apk` from [V15.9.1](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V15.9.1). Only download from this repository, not from mirrors.
+1. Download the APK from the release you chose: `ZomaOS-18.0-vc1082.apk` from [the latest release](https://github.com/hmakaslan-jpg/ZomaOS/releases/latest), or `ZomaOs.V15.9.1.Release.apk` from [V15.9.1](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V15.9.1). Only download from this repository, not from mirrors.
 2. Check the file: `sha256sum <file name>` (Windows: `certutil -hashfile <file name> SHA256`) and compare with the SHA-256 shown next to the file on the release page.
 3. Format a USB flash drive as **FAT32** and copy the APK onto it.
 4. On the head unit, set the date to **1 January 2000**.

@@ -31,6 +31,7 @@ _Real recording from the developer's Geely X7 head unit (Android 4.1, 800x480), 
 | Edition | Link |
 |---|---|
 | **ZomaOS 18.0 - Latest Version, free with optional Premium (Recommended for New Users)** | [Latest release](https://github.com/hmakaslan-jpg/ZomaOS/releases/latest) |
+| **ZomaOS Companion 2.6 - the phone app (screen mirroring and phone GPS; needs Android 7 or newer on the phone, and ZomaOS installed on the unit)** | [ZomaOS-Companion-2.6-vc67.apk](https://github.com/hmakaslan-jpg/ZomaOS/releases/download/V18.0/ZomaOS-Companion-2.6-vc67.apk) |
 | **ZomaOS V15.9.1 - Legacy Free Edition** | [Release V15.9.1](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V15.9.1) |
 
 **18.0** starts as a free edition with **six free themes**: the four static ones plus **Minimal** and **Minimal 2** (their map cards are Premium), radio, music and the apps list. **Premium activation is optional** and unlocks the animated themes, vehicle customization, phone GPS and the map in the gauge.

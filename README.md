@@ -34,7 +34,7 @@ _Real recording from the developer's Geely X7 head unit (Android 4.1, 800x480), 
 | **ZomaOS Companion 2.6 - the phone app (screen mirroring and phone GPS; needs Android 7 or newer on the phone, and ZomaOS installed on the unit)** | [ZomaOS-Companion-2.6-vc67.apk](https://github.com/hmakaslan-jpg/ZomaOS/releases/download/V18.0/ZomaOS-Companion-2.6-vc67.apk) |
 | **ZomaOS V15.9.1 - Legacy Free Edition** | [Release V15.9.1](https://github.com/hmakaslan-jpg/ZomaOS/releases/tag/V15.9.1) |
 
-**18.0** starts as a free edition with **six free themes**: the four static ones plus **Minimal** and **Minimal 2** (their map cards are Premium), radio, music and the apps list. **Premium activation is optional** and unlocks the animated themes, vehicle customization, phone GPS and the map in the gauge.
+**18.0** starts as a free edition with **six free themes**: the four static ones plus **Minimal** and **Minimal 2** (their map cards are Premium), radio, music and the apps list. **Premium activation is optional** and unlocks the animated themes, the Emerald vehicle customization (brand badge, body style, body colour and a custom logo), phone GPS, the map in the gauge and the oil-change reminder on the home screen.
 
 **Premium:** [ZomaOS Premium on Gumroad](https://makaslan.gumroad.com/l/pnqjkf/FOUNDER). Founders offer: $4.99 for the first 30 buyers, then $8.99 (+ tax where applicable). The free edition keeps working without Premium.
 **Premium 18:** [Buy on Boosty](https://boosty.to/zomaos/posts/fb00f287-fa9f-4d10-b00b-4634e1ab78e8) for 450 RUB while the launch discount lasts (normally 900 RUB), one-time. It is the same APK; Premium features unlock with an activation code. The free version keeps working without activation.

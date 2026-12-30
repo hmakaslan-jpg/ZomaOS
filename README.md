@@ -48,7 +48,7 @@ _Real recording from the developer's Geely X7 head unit (Android 4.1, 800x480), 
 ## Features
 
 - **Three themes:** Carbon (red), Electric (blue), Day (silver)
-- **Animated night themes (Premium, optional activation):** live animated themes, locked until you activate Premium
+- **Premium (optional activation):** the three animated themes, the Emerald vehicle customization (brand badge, body style, body colour, custom logo), phone GPS, the map in the gauge and the oil-change reminder
 - **Analog clock** (12 or 24 hour) and a bigger, bolder date
 - **USB music:** browse folders, play, and resume where you stopped. The unit's steering/panel keys skip USB and local tracks
 - **Radio button** opens the head unit's factory radio. After you open it, the music bar shows FM Radio (radio icon, "Factory radio", last source; tap to open)
